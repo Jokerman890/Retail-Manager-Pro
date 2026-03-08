@@ -3,14 +3,21 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { StoreProvider } from "@/lib/store";
 import NotFound from "@/pages/not-found";
+
+import Dashboard from "@/pages/Dashboard";
+import POS from "@/pages/POS";
+import Inventory from "@/pages/Inventory";
+import Debtors from "@/pages/Debtors";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={Dashboard}/>
+      <Route path="/pos" component={POS}/>
+      <Route path="/inventory" component={Inventory}/>
+      <Route path="/debtors" component={Debtors}/>
       <Route component={NotFound} />
     </Switch>
   );
@@ -19,10 +26,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <StoreProvider>
+        <TooltipProvider>
+          <div className="bg-zinc-100 min-h-screen flex items-center justify-center">
+            <Toaster />
+            <Router />
+          </div>
+        </TooltipProvider>
+      </StoreProvider>
     </QueryClientProvider>
   );
 }

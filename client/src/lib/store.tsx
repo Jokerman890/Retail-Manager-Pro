@@ -6,7 +6,8 @@ export type Product = {
   price: number;
   stock: number;
   category: string;
-  color: string; // for UI
+  color: string;
+  image?: string; // base64 or URL
 };
 
 export type CartItem = {
@@ -19,8 +20,10 @@ export type Sale = {
   items: CartItem[];
   total: number;
   date: string;
-  paymentMethod: "Bar" | "Karte" | "Rechnung";
+  paymentMethod: "Bar" | "Rechnung" | "Schulden";
   debtorId?: string;
+  barAmount?: number;
+  debtAmount?: number;
 };
 
 export type Debtor = {
@@ -41,10 +44,13 @@ type Action =
   | { type: "ADD_TO_CART"; product: Product }
   | { type: "REMOVE_FROM_CART"; productId: string }
   | { type: "CLEAR_CART" }
-  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string }
+  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number }
   | { type: "PAY_DEBT"; debtorId: string; amount: number }
-  | { type: "ADD_DEBTOR"; name: string };
+  | { type: "ADD_DEBTOR"; name: string }
+  | { type: "ADD_PRODUCT"; product: Omit<Product, "id"> }
+  | { type: "UPDATE_PRODUCT"; id: string; product: Partial<Product> }
+  | { type: "DELETE_PRODUCT"; id: string };
 
 const initialState: State = {
   products: [
@@ -57,28 +63,22 @@ const initialState: State = {
   ],
   cart: [],
   sales: [
-    // Some dummy historical data
     {
       id: "s1",
       items: [{ product: { id: "p1", name: "Bio Apfelsaft", price: 2.5, stock: 45, category: "Getränke", color: "" }, quantity: 2 }],
       total: 5.0,
-      date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 days ago
+      date: new Date(Date.now() - 86400000 * 2).toISOString(),
       paymentMethod: "Bar",
+      barAmount: 5.0,
     },
     {
       id: "s2",
       items: [{ product: { id: "p2", name: "Kaffee Crema", price: 4.99, stock: 12, category: "Lebensmittel", color: "" }, quantity: 1 }],
       total: 4.99,
-      date: new Date(Date.now() - 86400000 * 1).toISOString(), // 1 day ago
-      paymentMethod: "Karte",
+      date: new Date(Date.now() - 86400000 * 1).toISOString(),
+      paymentMethod: "Bar",
+      barAmount: 4.99,
     },
-    {
-      id: "s3",
-      items: [{ product: { id: "p3", name: "Vollkornbrot", price: 3.2, stock: 8, category: "Bäckerei", color: "" }, quantity: 3 }],
-      total: 9.6,
-      date: new Date().toISOString(), // today
-      paymentMethod: "Karte",
-    }
   ],
   debtors: [
     {
@@ -146,7 +146,9 @@ function reducer(state: State, action: Action): State {
         total,
         date: new Date().toISOString(),
         paymentMethod: action.paymentMethod,
-        debtorId: action.debtorId
+        debtorId: action.debtorId,
+        barAmount: action.barAmount,
+        debtAmount: action.debtAmount,
       };
 
       // Update inventory
@@ -170,6 +172,9 @@ function reducer(state: State, action: Action): State {
               } 
             : d
         );
+      } else if (action.paymentMethod === "Schulden" && action.debtAmount && action.debtAmount > 0) {
+        // For "Schulden" payment type, create a debt record in debtors if needed
+        // But in this case, user may not select a specific debtor
       }
 
       return {
@@ -215,6 +220,33 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         debtors: [...state.debtors, newDebtor]
+      };
+    }
+
+    case "ADD_PRODUCT": {
+      const newProduct: Product = {
+        ...action.product,
+        id: `p_${Date.now()}`
+      };
+      return {
+        ...state,
+        products: [...state.products, newProduct]
+      };
+    }
+
+    case "UPDATE_PRODUCT": {
+      return {
+        ...state,
+        products: state.products.map(p =>
+          p.id === action.id ? { ...p, ...action.product } : p
+        )
+      };
+    }
+
+    case "DELETE_PRODUCT": {
+      return {
+        ...state,
+        products: state.products.filter(p => p.id !== action.id)
       };
     }
 

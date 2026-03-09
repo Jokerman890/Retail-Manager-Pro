@@ -15,16 +15,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Wallet, History } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLocation } from "wouter";
+import { ChevronRight, Wallet, Trash2 } from "lucide-react";
 
 export default function Debtors() {
   const { state, dispatch } = useStore();
   const { toast } = useToast();
+  const [_location, setLocation] = useLocation();
   
   const [newDebtorName, setNewDebtorName] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
-  
   const [payAmount, setPayAmount] = useState("");
   const [activeDebtor, setActiveDebtor] = useState<string | null>(null);
 
@@ -37,6 +37,11 @@ export default function Debtors() {
     }
   };
 
+  const handleDeleteDebtor = (id: string) => {
+    dispatch({ type: "DELETE_DEBTOR", id });
+    toast({ title: "Gelöscht", description: "Kunde entfernt." });
+  };
+
   const handlePay = () => {
     const amount = parseFloat(payAmount);
     if (activeDebtor && !isNaN(amount) && amount > 0) {
@@ -47,19 +52,18 @@ export default function Debtors() {
     }
   };
 
-  // Sort: Debtors with highest balance first
   const sortedDebtors = [...state.debtors].sort((a, b) => b.balance - a.balance);
 
   return (
-    <Layout title="Kunden & Offene Posten">
-      <div className="p-4 space-y-4 animate-in fade-in">
+    <Layout title="Kunden & Schulden">
+      <div className="p-4 space-y-4 animate-in fade-in pb-24">
         
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-2">
           <h2 className="text-sm font-medium text-muted-foreground">Übersicht</h2>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline" className="gap-2 rounded-full">
-                <UserPlus className="h-4 w-4" /> Neu
+              <Button size="sm" variant="outline" className="rounded-full">
+                + Neuer Kunde
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-[320px] rounded-xl">
@@ -82,81 +86,67 @@ export default function Debtors() {
 
         <div className="space-y-3">
           {sortedDebtors.map(debtor => (
-            <Card key={debtor.id} className="shadow-sm border-border/50">
+            <Card key={debtor.id} className="shadow-sm border-border/50 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation(`/debtor/${debtor.id}`)}>
               <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-10 w-10 border bg-muted">
-                    <AvatarFallback className="text-primary font-medium">
-                      {debtor.name.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  
-                  <div className="flex-1">
-                    <div className="font-semibold text-sm">{debtor.name}</div>
-                    <div className={`text-xs font-medium mt-1 ${debtor.balance > 0 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                      {debtor.balance > 0 ? `Schulden: €${debtor.balance.toFixed(2)}` : 'Ausgeglichen'}
-                    </div>
-                  </div>
-
-                  {debtor.balance > 0 && (
-                    <Dialog open={activeDebtor === debtor.id} onOpenChange={(open) => setActiveDebtor(open ? debtor.id : null)}>
-                      <DialogTrigger asChild>
-                        <Button size="sm" className="rounded-full bg-primary/10 text-primary hover:bg-primary/20 shrink-0 gap-1">
-                          <Wallet className="h-3 w-3" /> Zahlen
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-[320px] rounded-xl">
-                        <DialogHeader>
-                          <DialogTitle>Zahlung buchen</DialogTitle>
-                        </DialogHeader>
-                        <div className="py-4 space-y-4">
-                          <div className="text-center p-4 bg-muted/50 rounded-lg">
-                            <div className="text-sm text-muted-foreground mb-1">{debtor.name}</div>
-                            <div className="text-2xl font-bold text-destructive">Offen: €{debtor.balance.toFixed(2)}</div>
-                          </div>
-                          
-                          <div className="space-y-2">
-                            <label className="text-xs font-medium">Zahlungsbetrag (€)</label>
-                            <Input 
-                              type="number" 
-                              placeholder={`max. ${debtor.balance.toFixed(2)}`}
-                              value={payAmount}
-                              onChange={(e) => setPayAmount(e.target.value)}
-                            />
-                          </div>
-                        </div>
-                        <DialogFooter className="flex-col gap-2 sm:flex-col">
-                          <Button onClick={handlePay} className="w-full" disabled={!payAmount}>Zahlung erfassen</Button>
-                          <DialogClose asChild>
-                            <Button variant="ghost" className="w-full">Abbrechen</Button>
-                          </DialogClose>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                </div>
-
-                {debtor.history.length > 0 && (
-                  <div className="mt-4 pt-3 border-t border-border/50">
-                    <div className="text-[10px] text-muted-foreground flex items-center gap-1 mb-2 uppercase tracking-wider font-semibold">
-                      <History className="h-3 w-3" /> Letzte Aktivitäten
-                    </div>
-                    <ScrollArea className="h-20">
-                      <div className="space-y-2">
-                        {[...debtor.history].reverse().slice(0, 5).map((entry, idx) => (
-                          <div key={idx} className="flex justify-between text-xs items-center">
-                            <span className="text-muted-foreground">
-                              {new Date(entry.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                            <span className={`font-medium ${entry.type === 'payment' ? 'text-emerald-600' : 'text-destructive'}`}>
-                              {entry.type === 'payment' ? '-' : '+'}€{entry.amount.toFixed(2)}
-                            </span>
-                          </div>
-                        ))}
+                <div className="flex items-center gap-3 justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <Avatar className="h-10 w-10 border bg-muted">
+                      <AvatarFallback className="text-primary font-medium">
+                        {debtor.name.substring(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    
+                    <div className="flex-1">
+                      <div className="font-semibold text-sm">{debtor.name}</div>
+                      <div className={`text-xs font-medium mt-1 ${debtor.balance > 0 ? 'text-destructive' : 'text-emerald-600'}`}>
+                        {debtor.balance > 0 ? `Schulden: €${debtor.balance.toFixed(2)}` : 'Ausgeglichen'}
                       </div>
-                    </ScrollArea>
+                      <div className="text-[10px] text-muted-foreground mt-1">
+                        {debtor.items.length} Artikel | {debtor.payments.length} Zahlung{debtor.payments.length !== 1 ? 'en' : ''}
+                      </div>
+                    </div>
                   </div>
-                )}
+
+                  <div className="flex items-center gap-2">
+                    {debtor.balance > 0 && (
+                      <Dialog open={activeDebtor === debtor.id} onOpenChange={(open) => setActiveDebtor(open ? debtor.id : null)}>
+                        <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button size="sm" className="rounded-full bg-primary/10 text-primary hover:bg-primary/20 shrink-0 gap-1">
+                            <Wallet className="h-3 w-3" /> 
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-[320px] rounded-xl" onClick={(e) => e.stopPropagation()}>
+                          <DialogHeader>
+                            <DialogTitle>Zahlung buchen</DialogTitle>
+                          </DialogHeader>
+                          <div className="py-4 space-y-4">
+                            <div className="text-center p-4 bg-muted/50 rounded-lg">
+                              <div className="text-sm text-muted-foreground mb-1">{debtor.name}</div>
+                              <div className="text-2xl font-bold text-destructive">Offen: €{debtor.balance.toFixed(2)}</div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <label className="text-xs font-medium">Zahlungsbetrag (€)</label>
+                              <Input 
+                                type="number" 
+                                placeholder={`max. ${debtor.balance.toFixed(2)}`}
+                                value={payAmount}
+                                onChange={(e) => setPayAmount(e.target.value)}
+                              />
+                            </div>
+                          </div>
+                          <DialogFooter className="flex-col gap-2 sm:flex-col">
+                            <Button onClick={handlePay} className="w-full" disabled={!payAmount}>Zahlung erfassen</Button>
+                            <DialogClose asChild>
+                              <Button variant="ghost" className="w-full">Abbrechen</Button>
+                            </DialogClose>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    )}
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                </div>
               </CardContent>
             </Card>
           ))}

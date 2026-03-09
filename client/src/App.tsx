@@ -10,6 +10,7 @@ import Dashboard from "@/pages/Dashboard";
 import POS from "@/pages/POS";
 import Inventory from "@/pages/Inventory";
 import Debtors from "@/pages/Debtors";
+import DebtorDetail from "@/pages/DebtorDetail";
 import Products from "@/pages/Products";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/pos" component={POS}/>
       <Route path="/inventory" component={Inventory}/>
       <Route path="/debtors" component={Debtors}/>
+      <Route path="/debtor/:id" component={DebtorDetail}/>
       <Route path="/products" component={Products}/>
       <Route component={NotFound} />
     </Switch>

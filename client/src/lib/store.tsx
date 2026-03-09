@@ -7,12 +7,30 @@ export type Product = {
   stock: number;
   category: string;
   color: string;
-  image?: string; // base64 or URL
+  image?: string;
 };
 
 export type CartItem = {
   product: Product;
   quantity: number;
+};
+
+export type DebtItem = {
+  id: string;
+  date: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  paid: boolean;
+};
+
+export type Debtor = {
+  id: string;
+  name: string;
+  balance: number;
+  items: DebtItem[];
+  payments: { date: string; amount: number }[];
 };
 
 export type Sale = {
@@ -21,16 +39,8 @@ export type Sale = {
   total: number;
   date: string;
   paymentMethod: "Bar" | "Rechnung" | "Schulden";
-  debtorId?: string;
   barAmount?: number;
   debtAmount?: number;
-};
-
-export type Debtor = {
-  id: string;
-  name: string;
-  balance: number;
-  history: { date: string; amount: number; type: "charge" | "payment" }[];
 };
 
 type State = {
@@ -46,8 +56,11 @@ type Action =
   | { type: "CLEAR_CART" }
   | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number }
-  | { type: "PAY_DEBT"; debtorId: string; amount: number }
   | { type: "ADD_DEBTOR"; name: string }
+  | { type: "DELETE_DEBTOR"; id: string }
+  | { type: "ADD_DEBT_ITEM"; debtorId: string; productName: string; quantity: number; unitPrice: number }
+  | { type: "REMOVE_DEBT_ITEM"; debtorId: string; itemId: string }
+  | { type: "PAY_DEBT"; debtorId: string; amount: number }
   | { type: "ADD_PRODUCT"; product: Omit<Product, "id"> }
   | { type: "UPDATE_PRODUCT"; id: string; product: Partial<Product> }
   | { type: "DELETE_PRODUCT"; id: string };
@@ -85,17 +98,66 @@ const initialState: State = {
       id: "d1",
       name: "Max Mustermann",
       balance: 45.5,
-      history: [
-        { date: new Date(Date.now() - 86400000 * 5).toISOString(), amount: 45.5, type: "charge" }
-      ]
+      items: [
+        {
+          id: "di1",
+          date: new Date(Date.now() - 86400000 * 5).toISOString(),
+          productName: "Vollkornbrot",
+          quantity: 5,
+          unitPrice: 3.2,
+          totalPrice: 16.0,
+          paid: false,
+        },
+        {
+          id: "di2",
+          date: new Date(Date.now() - 86400000 * 3).toISOString(),
+          productName: "Schokoriegel",
+          quantity: 10,
+          unitPrice: 1.2,
+          totalPrice: 12.0,
+          paid: false,
+        },
+        {
+          id: "di3",
+          date: new Date(Date.now() - 86400000 * 2).toISOString(),
+          productName: "Mineralwasser",
+          quantity: 30,
+          unitPrice: 0.99,
+          totalPrice: 29.7,
+          paid: false,
+        },
+      ],
+      payments: [
+        { date: new Date(Date.now() - 86400000 * 1).toISOString(), amount: 12.2 }
+      ],
     },
     {
       id: "d2",
       name: "Erika Musterfrau",
-      balance: 12.0,
-      history: [
-        { date: new Date(Date.now() - 86400000 * 2).toISOString(), amount: 12.0, type: "charge" }
-      ]
+      balance: 8.0,
+      items: [
+        {
+          id: "di4",
+          date: new Date(Date.now() - 86400000 * 2).toISOString(),
+          productName: "Bio Apfelsaft",
+          quantity: 3,
+          unitPrice: 2.5,
+          totalPrice: 7.5,
+          paid: false,
+        },
+        {
+          id: "di5",
+          date: new Date(Date.now() - 86400000 * 1).toISOString(),
+          productName: "Gouda Käse",
+          quantity: 2,
+          unitPrice: 2.8,
+          totalPrice: 5.6,
+          paid: false,
+        },
+      ],
+      payments: [
+        { date: new Date(Date.now() - 86400000 * 1).toISOString(), amount: 5.1 }
+      ],
     }
   ]
 };
@@ -146,12 +208,10 @@ function reducer(state: State, action: Action): State {
         total,
         date: new Date().toISOString(),
         paymentMethod: action.paymentMethod,
-        debtorId: action.debtorId,
         barAmount: action.barAmount,
         debtAmount: action.debtAmount,
       };
 
-      // Update inventory
       const updatedProducts = state.products.map(p => {
         const cartItem = state.cart.find(c => c.product.id === p.id);
         if (cartItem) {
@@ -160,21 +220,28 @@ function reducer(state: State, action: Action): State {
         return p;
       });
 
-      // Update debtors if needed
       let updatedDebtors = state.debtors;
-      if (action.paymentMethod === "Rechnung" && action.debtorId) {
+      if (action.paymentMethod === "Schulden" && action.debtorId && action.debtAmount && action.debtAmount > 0) {
         updatedDebtors = state.debtors.map(d => 
           d.id === action.debtorId 
-            ? { 
-                ...d, 
-                balance: d.balance + total,
-                history: [...d.history, { date: new Date().toISOString(), amount: total, type: "charge" }]
-              } 
+            ? {
+                ...d,
+                balance: d.balance + action.debtAmount,
+                items: [
+                  ...d.items,
+                  ...state.cart.map((cartItem, idx) => ({
+                    id: `di_${Date.now()}_${idx}`,
+                    date: new Date().toISOString(),
+                    productName: cartItem.product.name,
+                    quantity: cartItem.quantity,
+                    unitPrice: cartItem.product.price,
+                    totalPrice: cartItem.product.price * cartItem.quantity,
+                    paid: false,
+                  }))
+                ]
+              }
             : d
         );
-      } else if (action.paymentMethod === "Schulden" && action.debtAmount && action.debtAmount > 0) {
-        // For "Schulden" payment type, create a debt record in debtors if needed
-        // But in this case, user may not select a specific debtor
       }
 
       return {
@@ -195,6 +262,69 @@ function reducer(state: State, action: Action): State {
       };
     }
 
+    case "ADD_DEBTOR": {
+      const newDebtor: Debtor = {
+        id: `d_${Date.now()}`,
+        name: action.name,
+        balance: 0,
+        items: [],
+        payments: []
+      };
+      return {
+        ...state,
+        debtors: [...state.debtors, newDebtor]
+      };
+    }
+
+    case "DELETE_DEBTOR": {
+      return {
+        ...state,
+        debtors: state.debtors.filter(d => d.id !== action.id)
+      };
+    }
+
+    case "ADD_DEBT_ITEM": {
+      const totalPrice = action.quantity * action.unitPrice;
+      return {
+        ...state,
+        debtors: state.debtors.map(d =>
+          d.id === action.debtorId
+            ? {
+                ...d,
+                balance: d.balance + totalPrice,
+                items: [
+                  ...d.items,
+                  {
+                    id: `di_${Date.now()}`,
+                    date: new Date().toISOString(),
+                    productName: action.productName,
+                    quantity: action.quantity,
+                    unitPrice: action.unitPrice,
+                    totalPrice,
+                    paid: false,
+                  }
+                ]
+              }
+            : d
+        )
+      };
+    }
+
+    case "REMOVE_DEBT_ITEM": {
+      return {
+        ...state,
+        debtors: state.debtors.map(d =>
+          d.id === action.debtorId
+            ? {
+                ...d,
+                balance: d.balance - (d.items.find(i => i.id === action.itemId)?.totalPrice || 0),
+                items: d.items.filter(i => i.id !== action.itemId)
+              }
+            : d
+        )
+      };
+    }
+
     case "PAY_DEBT": {
       return {
         ...state,
@@ -203,23 +333,10 @@ function reducer(state: State, action: Action): State {
             ? {
                 ...d,
                 balance: Math.max(0, d.balance - action.amount),
-                history: [...d.history, { date: new Date().toISOString(), amount: action.amount, type: "payment" }]
+                payments: [...d.payments, { date: new Date().toISOString(), amount: action.amount }]
               }
             : d
         )
-      };
-    }
-
-    case "ADD_DEBTOR": {
-      const newDebtor: Debtor = {
-        id: `d_${Date.now()}`,
-        name: action.name,
-        balance: 0,
-        history: []
-      };
-      return {
-        ...state,
-        debtors: [...state.debtors, newDebtor]
       };
     }
 

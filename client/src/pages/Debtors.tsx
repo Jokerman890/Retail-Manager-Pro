@@ -56,52 +56,53 @@ export default function Debtors() {
 
   return (
     <Layout title="Kunden & Schulden">
-      <div className="p-4 space-y-4 animate-in fade-in pb-24">
+      <div className="p-4 space-y-4 animate-fadeInUp pb-24">
         
         <div className="flex justify-between items-center mb-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Übersicht</h2>
+          <h2 className="text-sm font-medium text-gray-400">Übersicht</h2>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline" className="rounded-full">
+              <Button size="sm" variant="outline" className="rounded-full glass border-white/15 text-white hover:border-white/30">
                 + Neuer Kunde
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-[320px] rounded-xl">
+            <DialogContent className="max-w-[320px] rounded-xl glass-lg border-white/10">
               <DialogHeader>
-                <DialogTitle>Neuer Kunde</DialogTitle>
+                <DialogTitle className="text-white">Neuer Kunde</DialogTitle>
               </DialogHeader>
               <div className="py-4">
                 <Input 
                   placeholder="Name des Kunden..." 
                   value={newDebtorName}
                   onChange={(e) => setNewDebtorName(e.target.value)}
+                  className="glass border-white/15 text-white rounded-lg"
                 />
               </div>
               <DialogFooter>
-                <Button onClick={handleAddDebtor} className="w-full">Speichern</Button>
+                <Button onClick={handleAddDebtor} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">Speichern</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 animate-stagger">
           {sortedDebtors.map(debtor => (
-            <Card key={debtor.id} className="shadow-sm border-border/50 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation(`/debtor/${debtor.id}`)}>
+            <Card key={debtor.id} className="glass-sm border-white/10 cursor-pointer hover:border-white/20 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300" onClick={() => setLocation(`/debtor/${debtor.id}`)}>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 justify-between">
                   <div className="flex items-center gap-3 flex-1">
-                    <Avatar className="h-10 w-10 border bg-muted">
-                      <AvatarFallback className="text-primary font-medium">
+                    <Avatar className="h-10 w-10 border border-white/20 bg-gradient-to-br from-purple-500/50 to-pink-500/50">
+                      <AvatarFallback className="text-white font-medium">
                         {debtor.name.substring(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     
                     <div className="flex-1">
-                      <div className="font-semibold text-sm">{debtor.name}</div>
-                      <div className={`text-xs font-medium mt-1 ${debtor.balance > 0 ? 'text-destructive' : 'text-emerald-600'}`}>
+                      <div className="font-semibold text-sm text-white">{debtor.name}</div>
+                      <div className={`text-xs font-medium mt-1 ${debtor.balance > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                         {debtor.balance > 0 ? `Schulden: €${debtor.balance.toFixed(2)}` : 'Ausgeglichen'}
                       </div>
-                      <div className="text-[10px] text-muted-foreground mt-1">
+                      <div className="text-[10px] text-gray-500 mt-1">
                         {debtor.items.length} Artikel | {debtor.payments.length} Zahlung{debtor.payments.length !== 1 ? 'en' : ''}
                       </div>
                     </div>
@@ -111,40 +112,42 @@ export default function Debtors() {
                     {debtor.balance > 0 && (
                       <Dialog open={activeDebtor === debtor.id} onOpenChange={(open) => setActiveDebtor(open ? debtor.id : null)}>
                         <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
-                          <Button size="sm" className="rounded-full bg-primary/10 text-primary hover:bg-primary/20 shrink-0 gap-1">
+                          <Button size="sm" className="rounded-full bg-gradient-to-r from-purple-600/80 to-pink-600/80 hover:from-purple-600 hover:to-pink-600 shrink-0 gap-1">
                             <Wallet className="h-3 w-3" /> 
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-[320px] rounded-xl" onClick={(e) => e.stopPropagation()}>
+                        <DialogContent className="max-w-[320px] rounded-xl glass-lg border-white/10" onClick={(e) => e.stopPropagation()}>
                           <DialogHeader>
-                            <DialogTitle>Zahlung buchen</DialogTitle>
+                            <DialogTitle className="text-white">Zahlung buchen</DialogTitle>
                           </DialogHeader>
                           <div className="py-4 space-y-4">
-                            <div className="text-center p-4 bg-muted/50 rounded-lg">
-                              <div className="text-sm text-muted-foreground mb-1">{debtor.name}</div>
-                              <div className="text-2xl font-bold text-destructive">Offen: €{debtor.balance.toFixed(2)}</div>
+                            <div className="text-center p-4 glass rounded-lg border border-white/10">
+                              <div className="text-sm text-gray-400 mb-1">{debtor.name}</div>
+                              <div className="text-2xl font-bold text-red-400">Offen: €{debtor.balance.toFixed(2)}</div>
                             </div>
                             
                             <div className="space-y-2">
-                              <label className="text-xs font-medium">Zahlungsbetrag (€)</label>
+                              <label className="text-xs font-medium text-gray-300">Zahlungsbetrag (€)</label>
                               <Input 
                                 type="number" 
                                 placeholder={`max. ${debtor.balance.toFixed(2)}`}
                                 value={payAmount}
                                 onChange={(e) => setPayAmount(e.target.value)}
+                                className="glass border-white/15 text-white rounded-lg"
                               />
                             </div>
                           </div>
                           <DialogFooter className="flex-col gap-2 sm:flex-col">
-                            <Button onClick={handlePay} className="w-full" disabled={!payAmount}>Zahlung erfassen</Button>
+                            <Button onClick={handlePay} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700" disabled={!payAmount}>Zahlung erfassen</Button>
                             <DialogClose asChild>
-                              <Button variant="ghost" className="w-full">Abbrechen</Button>
+                              <Button variant="ghost" className="w-full text-gray-400">Abbrechen</Button>
                             </DialogClose>
                           </DialogFooter>
                         </DialogContent>
                       </Dialog>
                     )}
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                    <Trash2 className="h-4 w-4 text-gray-600 cursor-pointer hover:text-red-400 transition" onClick={(e) => {e.stopPropagation(); handleDeleteDebtor(debtor.id);}} />
+                    <ChevronRight className="h-5 w-5 text-gray-600" />
                   </div>
                 </div>
               </CardContent>
@@ -152,7 +155,7 @@ export default function Debtors() {
           ))}
 
           {state.debtors.length === 0 && (
-            <div className="text-center p-8 text-muted-foreground text-sm">
+            <div className="text-center p-8 text-gray-500 text-sm">
               Noch keine Kunden angelegt.
             </div>
           )}

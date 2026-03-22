@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -119,7 +120,7 @@
 }
 
 /* ============= GLASSMORPHISM ============= */
-.glass {
+@utility glass {
   background: rgba(30, 27, 75, 0.4);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -127,14 +128,14 @@
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
 }
 
-.glass-sm {
+@utility glass-sm {
   background: rgba(30, 27, 75, 0.3);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.glass-lg {
+@utility glass-lg {
   background: rgba(30, 27, 75, 0.5);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

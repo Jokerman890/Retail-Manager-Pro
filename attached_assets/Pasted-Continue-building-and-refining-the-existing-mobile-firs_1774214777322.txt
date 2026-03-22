@@ -1,0 +1,374 @@
+Continue building and refining the existing mobile-first app “Rechner”.
+
+Important:
+This app is for very small one-person businesses such as kiosks, snack bars, market sellers, mobile sellers, and tiny retail shops.
+Do NOT turn this into a heavy ERP or accounting system.
+Keep it simple, fast, elegant, mobile-first, and practical for real daily use.
+
+The app must feel like a premium modern mobile app with:
+- German UI labels
+- dark mode by default
+- iOS-inspired glassmorphism
+- polished, modern animations
+- one-hand usability where possible
+- fast cashier workflow
+- offline-first thinking
+- clean, premium visual hierarchy
+
+==================================================
+PRODUCT GOAL
+==================================================
+
+Rechner is a simple but premium sales, stock, debt, and reminder app for one-person businesses.
+
+The user must be able to:
+- sell products quickly
+- manage products and stock
+- do simple inventory corrections
+- track customer debts
+- record partial payments
+- receive reminders for due and overdue debts
+- see key business numbers in a compact dashboard
+
+The app must remain:
+- simple
+- very fast
+- mobile-first
+- easy to learn
+- visually premium
+- practical in real life
+
+==================================================
+MAIN MODULES
+==================================================
+
+The app must contain these core sections:
+1. Verkauf
+2. Produkte
+3. Schulden
+4. Übersicht
+5. Einstellungen
+
+Keep German labels in the UI.
+
+==================================================
+MOST IMPORTANT UX CHANGE: CASHIER FLOW
+==================================================
+
+The Verkauf screen must be redesigned to behave like a real small-store cashier workflow, not just a generic shopping cart.
+
+The desired cashier sequence is:
+
+1. Add products to cart
+2. Show the total amount clearly
+3. Select payment method
+4. If payment method is cash, enter the amount received from the customer
+5. Immediately show:
+   - Gesamt
+   - Erhalten
+   - Rückgeld
+   - or Fehlbetrag if underpaid
+6. Then finalize the sale
+
+The screen must feel like a real cashier terminal flow for small retail.
+
+==================================================
+VERKAUF / CHECKOUT REQUIREMENTS
+==================================================
+
+Implement 3 payment modes:
+- Bar
+- Karte
+- Offen
+
+A) BAR
+When “Bar” is selected:
+- show the total very prominently
+- show a dedicated input field for “Erhalten”
+- add quick amount buttons:
+  - 5 €
+  - 10 €
+  - 20 €
+  - 50 €
+  - exact amount shortcut if useful
+- calculate automatically:
+  - Rückgeld if received amount is greater than total
+  - Fehlbetrag if received amount is lower than total
+- if underpaid:
+  - show the missing amount clearly
+  - prevent normal completion
+  - optionally allow switching to “Offen”
+
+B) KARTE
+When “Karte” is selected:
+- no received amount field
+- clear summary
+- direct completion flow
+
+C) OFFEN
+When “Offen” is selected:
+- replace cash input UI with a very simple debt entry panel
+- required:
+  - Name
+- optional:
+  - Telefon
+  - Fälligkeitsdatum
+  - Erinnerung
+- make this flow extremely fast and minimal
+- saving this sale must create a debt correctly
+
+==================================================
+VERKAUF LAYOUT
+==================================================
+
+Refactor the Verkauf screen into 3 clear zones:
+
+1. TOP AREA
+- product search
+- quick product access
+- frequently used products if possible
+- premium mobile layout
+
+2. MIDDLE AREA
+- compact cart list
+- each row should show:
+  - product name
+  - unit price
+  - quantity
+  - quantity controls
+  - remove action
+- the list should look more like a real cashier interface and less like oversized shopping cards
+
+3. BOTTOM CHECKOUT AREA
+Create a sticky or strongly emphasized checkout panel that feels like a payment terminal.
+
+This bottom area must contain:
+- payment method selector
+- large total amount
+- cash input when Bar is selected
+- return/change calculation
+- debt mini-form when Offen is selected
+- final checkout button
+
+The total amount must have stronger visual emphasis than in the current design.
+
+==================================================
+PRODUKTE
+==================================================
+
+Keep the Produkte module simple and fast.
+
+Required features:
+- product list
+- add product
+- edit product
+- archive / deactivate product
+- stock quantity
+- manual stock correction
+- incoming stock
+- minimum stock threshold
+- low stock warning
+- simple search / filter
+
+Required fields:
+- Name
+- Verkaufspreis
+
+Optional:
+- Kategorie
+- Bestand
+- Mindestbestand
+- Notiz
+
+Do NOT add barcode scanning now.
+
+==================================================
+INVENTUR
+==================================================
+
+Keep inventory simple.
+
+Required:
+- single product inventory correction
+- expected stock
+- actual stock input
+- difference calculation
+- apply stock correction
+- inventory history if already supported
+
+Inventory edits must feel fast and clear.
+
+==================================================
+SCHULDEN
+==================================================
+
+The Schulden module is one of the most important parts of the app.
+
+Keep it:
+- full-screen
+- simple
+- elegant
+- highly readable
+- urgency-first
+
+Debt list requirements:
+- default sorting: urgency first
+- filters by status
+- elegant debt cards
+- each card should show:
+  - Name
+  - offener Betrag
+  - Status
+  - Fälligkeitsdatum if available
+  - reminder indicator if active
+
+Debt statuses:
+- offen
+- bald fällig
+- heute fällig
+- überfällig
+- teilbezahlt
+- bezahlt
+
+Debt detail requirements:
+- full-screen detail view
+- show:
+  - Name
+  - Telefonnummer if available
+  - ursprünglicher Betrag
+  - Restbetrag
+  - Status
+  - Fälligkeit
+  - Erinnerung
+  - Notiz
+  - Zahlungsverlauf
+- primary actions:
+  - Zahlung hinzufügen
+  - Als bezahlt markieren
+  - Erinnerung setzen / ändern
+  - Bearbeiten
+  - Anrufen if phone exists
+
+Partial payment requirements:
+- extremely simple flow
+- amount input
+- optional note
+- automatic remaining amount calculation
+- automatic status update
+- if remaining amount = 0, mark as bezahlt
+- reminders must stop when fully paid
+
+Reminder requirements:
+- enable per debt
+- support simple presets
+- due date support
+- due today / overdue visibility
+- keep reminder UI simple and practical
+
+==================================================
+ÜBERSICHT / DASHBOARD
+==================================================
+
+The dashboard must be simple, useful, and mobile-first.
+
+Show clearly:
+- Umsatz heute
+- Verkäufe heute
+- offene Schulden gesamt
+- heute fällige Erinnerungen
+- überfällige Schulden
+- Produkte mit niedrigem Bestand
+- optional best-selling products
+
+Avoid too many charts.
+Use elegant KPI cards with smooth animation.
+Make urgent items immediately visible.
+
+==================================================
+EINSTELLUNGEN
+==================================================
+
+Settings should include:
+- PIN ändern / aktivieren
+- Biometrie aktivieren / deaktivieren if supported
+- Auto-Lock
+- App im Hintergrund sperren
+- Theme settings
+- Animationen reduzieren
+- Privacy-Modus
+- Reminder defaults
+- simple export / backup preparation
+
+Do NOT add hidden unlock logic, secret codes, fake calculator vault behavior, or disguised access systems.
+
+==================================================
+DESIGN SYSTEM
+==================================================
+
+Preserve and strengthen the current premium visual identity.
+
+Design rules:
+- dark mode by default
+- premium iOS-inspired glassmorphism
+- layered translucent cards
+- subtle blur
+- elegant rounded corners
+- refined blue-to-violet accent glow
+- modern sans-serif typography
+- high readability
+- polished animations
+- clean spacing
+- strong mobile hierarchy
+
+Animation rules:
+- many refined micro-interactions
+- smooth payment transitions
+- smooth state changes
+- elegant card and modal motion
+- but never slow down checkout or inventory flow
+
+==================================================
+DATA / LOGIC REQUIREMENTS
+==================================================
+
+Maintain or improve these business rules:
+- sale reduces stock
+- return increases stock
+- stock correction updates product quantity
+- unpaid sale creates debt
+- partial payment reduces remaining debt
+- remaining debt = 0 means paid
+- paid debt stops reminders
+
+The app should remain offline-first in structure.
+Prepare clean foundations for future cloud sync.
+
+==================================================
+IMPORTANT EXCLUSIONS
+==================================================
+
+Do NOT add now:
+- barcode scanning
+- receipt printing
+- supplier management
+- heavy accounting logic
+- complex multi-user role systems
+- enterprise backoffice features
+
+==================================================
+IMPLEMENTATION INSTRUCTIONS
+==================================================
+
+Inspect the current implementation first.
+Preserve working modules where possible.
+Refactor only what is needed to improve the cashier flow, debt usability, and overall practical daily UX.
+
+Do the work directly in the project.
+
+At the end, provide:
+1. a summary of what you changed
+2. which screens/components were updated
+3. how the new cashier flow works
+4. how Bar / Karte / Offen behave now
+5. how Schulden now works in daily use
+6. any next best improvements that would be useful later

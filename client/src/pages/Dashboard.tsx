@@ -1,7 +1,7 @@
 import { Layout } from "@/components/Layout";
 import { useStore } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Users, Package, Wallet, CalendarAlert, AlertCircle, ShoppingBag } from "lucide-react";
+import { TrendingUp, Users, Package, Wallet, CalendarClock, AlertCircle, ShoppingBag } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Dashboard() {
@@ -55,7 +55,7 @@ export default function Dashboard() {
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center shrink-0">
-                        <CalendarAlert className="h-5 w-5 text-orange-400" />
+                        <CalendarClock className="h-5 w-5 text-orange-400" />
                       </div>
                       <div>
                         <div className="font-bold text-white">{dueTodayDebts} heute fällige Zahlungen</div>

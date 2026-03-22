@@ -62,7 +62,7 @@ export default function DebtorDetail() {
 
     dispatch({
       type: "ADD_DEBT_ITEM",
-      debtorId,
+      debtorId: debtorId as string,
       productName: formData.productName,
       quantity,
       unitPrice,
@@ -74,14 +74,14 @@ export default function DebtorDetail() {
   };
 
   const handleRemoveItem = (itemId: string) => {
-    dispatch({ type: "REMOVE_DEBT_ITEM", debtorId, itemId });
+    dispatch({ type: "REMOVE_DEBT_ITEM", debtorId: debtorId as string, itemId });
     toast({ title: "Gelöscht", description: "Artikel entfernt." });
   };
 
   const handlePay = () => {
     const amount = parseFloat(payAmount);
     if (!isNaN(amount) && amount > 0) {
-      dispatch({ type: "PAY_DEBT", debtorId, amount });
+      dispatch({ type: "PAY_DEBT", debtorId: debtorId as string, amount });
       setPayAmount("");
       setIsPayOpen(false);
       toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });

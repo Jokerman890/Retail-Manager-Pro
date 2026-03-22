@@ -327,7 +327,7 @@ export default function POS() {
                     : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 glow-primary text-white shadow-xl shadow-purple-500/20"
               }`} 
               onClick={handleCheckout}
-              disabled={total === 0 || isUnderpaid}
+              disabled={total === 0 || !!isUnderpaid}
             >
               {total === 0 ? "Warenkorb leer" : 
                isUnderpaid ? `Es fehlen €${missingAmount.toFixed(2)}` : 

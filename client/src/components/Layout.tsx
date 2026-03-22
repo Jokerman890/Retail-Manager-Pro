@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, ShoppingCart, Package, Users, Settings } from "lucide-react";
+import { Home, ShoppingCart, Package, Users, Settings as SettingsIcon, Store } from "lucide-react";
 import { ReactNode } from "react";
 import { useStore } from "@/lib/store";
 
@@ -14,14 +14,15 @@ export function Layout({ children, title }: { children: ReactNode; title: string
     { href: "/pos", icon: ShoppingCart, label: "Kasse", badge: cartItemsCount > 0 ? cartItemsCount : undefined },
     { href: "/inventory", icon: Package, label: "Lager" },
     { href: "/debtors", icon: Users, label: "Kunden" },
-    { href: "/products", icon: Settings, label: "Artikel" },
+    { href: "/products", icon: Store, label: "Artikel" },
+    { href: "/settings", icon: SettingsIcon, label: "Menü" },
   ];
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-background overflow-hidden w-full max-w-md mx-auto shadow-2xl relative">
+    <div className="flex flex-col h-[100dvh] bg-background overflow-hidden w-full mx-auto shadow-2xl relative">
       {/* Top Bar - Glass */}
       <header className="safe-area-pt glass-lg border-b border-white/10 z-10 flex-shrink-0">
-        <div className="h-14 flex items-center px-4">
+        <div className="h-14 flex items-center px-4 max-w-6xl mx-auto w-full">
           <h1 className="text-lg font-bold gradient-text">{title}</h1>
         </div>
       </header>
@@ -32,8 +33,8 @@ export function Layout({ children, title }: { children: ReactNode; title: string
       </main>
 
       {/* Bottom Navigation - Glass */}
-      <nav className="safe-area-pb absolute bottom-0 w-full glass-lg border-t border-white/10 z-20">
-        <div className="flex justify-around items-center h-16">
+      <nav className="safe-area-pb fixed bottom-0 w-full glass-lg border-t border-white/10 z-50">
+        <div className="flex justify-around items-center h-16 max-w-md mx-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location === item.href;

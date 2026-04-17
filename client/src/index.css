@@ -39,42 +39,42 @@
 }
 
 :root {
-  /* Dark Glassmorphism Palette - iOS 26 inspired */
-  --background: 240 30% 8%; /* Very dark blue-black */
-  --foreground: 240 10% 95%; /* Almost white */
+  /* Ultra-Premium Dark Mode - iOS 26 inspired */
+  --background: 240 10% 4%; /* Almost pure black, slight cool tint */
+  --foreground: 0 0% 100%; /* Pure white */
   
-  --card: 240 25% 15%; /* Dark blue with slight transparency */
-  --card-foreground: 240 10% 95%;
+  --card: 240 5% 10%; 
+  --card-foreground: 0 0% 100%;
   
-  --popover: 240 25% 15%;
-  --popover-foreground: 240 10% 95%;
+  --popover: 240 5% 10%;
+  --popover-foreground: 0 0% 100%;
   
-  --primary: 280 100% 50%; /* Vibrant purple/magenta */
-  --primary-foreground: 240 10% 95%;
+  --primary: 220 100% 60%; /* iOS Blue */
+  --primary-foreground: 0 0% 100%;
   
-  --secondary: 240 100% 50%; /* Vibrant cyan */
-  --secondary-foreground: 240 10% 95%;
+  --secondary: 240 5% 15%; 
+  --secondary-foreground: 0 0% 100%;
   
-  --muted: 240 20% 30%; /* Muted dark blue */
-  --muted-foreground: 240 10% 70%;
+  --muted: 240 5% 15%; 
+  --muted-foreground: 240 5% 65%;
   
-  --accent: 300 100% 60%; /* Bright magenta */
-  --accent-foreground: 240 10% 95%;
+  --accent: 280 100% 60%; /* Vibrant Purple accent */
+  --accent-foreground: 0 0% 100%;
   
-  --destructive: 0 100% 55%;
-  --destructive-foreground: 240 10% 95%;
+  --destructive: 0 100% 60%; /* iOS Red */
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 240 30% 25%;
-  --input: 240 30% 25%;
-  --ring: 280 100% 50%;
+  --border: 240 5% 15%;
+  --input: 240 5% 15%;
+  --ring: 220 100% 60%;
   
-  --radius: 1rem;
+  --radius: 1.25rem; /* Larger, smoother corners */
 
-  --chart-1: 280 100% 50%; /* Purple */
-  --chart-2: 240 100% 50%; /* Cyan */
-  --chart-3: 300 100% 60%; /* Magenta */
-  --chart-4: 170 100% 50%; /* Teal */
-  --chart-5: 0 100% 55%; /* Red */
+  --chart-1: 220 100% 60%; /* Blue */
+  --chart-2: 280 100% 60%; /* Purple */
+  --chart-3: 330 100% 60%; /* Pink */
+  --chart-4: 160 100% 45%; /* Mint */
+  --chart-5: 30 100% 55%; /* Orange */
 }
 
 @layer base {
@@ -89,10 +89,14 @@
   
   body {
     @apply font-sans antialiased text-foreground;
-    background: linear-gradient(135deg, #0a0f2c 0%, #1a0033 25%, #0f1840 50%, #1a0033 75%, #0a0f2c 100%);
+    background-color: hsl(var(--background));
+    /* Deep elegant mesh gradient background with more vibrant iOS 26 feel */
+    background-image: 
+      radial-gradient(circle at 15% 50%, hsla(280, 100%, 60%, 0.25), transparent 40%),
+      radial-gradient(circle at 85% 30%, hsla(220, 100%, 60%, 0.25), transparent 40%),
+      radial-gradient(circle at 50% 80%, hsla(330, 100%, 60%, 0.25), transparent 40%),
+      radial-gradient(circle at 50% -20%, hsla(160, 100%, 45%, 0.2), transparent 40%);
     background-attachment: fixed;
-    background-size: 400% 400%;
-    animation: gradientShift 15s ease infinite;
     overscroll-behavior-y: none;
   }
 }
@@ -121,26 +125,27 @@
 
 /* ============= GLASSMORPHISM ============= */
 @utility glass {
-  background: rgba(30, 27, 75, 0.4);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+  background: rgba(25, 25, 35, 0.4);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
 @utility glass-sm {
-  background: rgba(30, 27, 75, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(25, 25, 35, 0.25);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
 @utility glass-lg {
-  background: rgba(30, 27, 75, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(25, 25, 35, 0.5);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 60px 0 rgba(31, 38, 135, 0.3);
+  box-shadow: 0 20px 60px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
 }
 
 /* ============= GLOWING BORDERS ============= */

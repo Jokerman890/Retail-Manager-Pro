@@ -107,41 +107,41 @@ export default function DebtorDetail() {
   return (
     <div className="flex flex-col h-[100dvh] bg-background overflow-hidden relative">
       {/* Background Gradient */}
-      <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-purple-900/20 to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-primary/20 to-transparent pointer-events-none" />
 
       {/* Header */}
       <header className="safe-area-pt bg-transparent z-10 flex-shrink-0">
         <div className="h-16 flex items-center px-4 justify-between">
-          <button onClick={() => setLocation("/debtors")} className="flex items-center justify-center w-10 h-10 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors">
+          <button onClick={() => setLocation("/debtors")} className="flex items-center justify-center w-11 h-11 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors shadow-sm">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div className="flex gap-2">
-            <button className="flex items-center justify-center w-10 h-10 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors">
-              <Phone className="h-4 w-4" />
+          <div className="flex gap-3">
+            <button className="flex items-center justify-center w-11 h-11 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors shadow-sm">
+              <Phone className="h-5 w-5" />
             </button>
-            <button className="flex items-center justify-center w-10 h-10 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors">
-              <Edit2 className="h-4 w-4" />
+            <button className="flex items-center justify-center w-11 h-11 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors shadow-sm">
+              <Edit2 className="h-5 w-5" />
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto pb-24 z-10">
+      <main className="flex-1 overflow-y-auto pb-32 z-10">
         <div className="max-w-4xl mx-auto px-4 space-y-6 animate-fadeInUp">
           
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mt-2 mb-6">
-            <div className="w-24 h-24 rounded-full glass border-2 border-white/20 bg-gradient-to-br from-purple-500/40 to-pink-500/40 flex items-center justify-center mb-4 shadow-xl shadow-purple-500/20">
-              <span className="text-3xl font-black text-white">{debtor.name.substring(0, 2).toUpperCase()}</span>
+            <div className="w-28 h-28 rounded-3xl glass border border-white/20 bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(var(--primary),0.2)] rotate-3 hover:rotate-0 transition-transform duration-300">
+              <span className="text-4xl font-black text-white">{debtor.name.substring(0, 2).toUpperCase()}</span>
             </div>
-            <h1 className="text-2xl font-bold text-white mb-1">{debtor.name}</h1>
+            <h1 className="text-3xl font-black text-white tracking-tight mb-2">{debtor.name}</h1>
             <div className="flex items-center justify-center gap-2">
-              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${statusColor}`}>
+              <span className={`text-[10px] px-3 py-1 rounded-md font-bold uppercase tracking-wider ${statusColor}`}>
                 {statusText}
               </span>
               {debtor.balance > 0 && (
-                <span className="text-xs text-gray-400 flex items-center gap-1">
+                <span className="text-xs text-gray-400 font-medium flex items-center gap-1 bg-white/5 px-3 py-1 rounded-md">
                   <Calendar className="w-3 h-3" /> 14. Aug
                 </span>
               )}
@@ -149,32 +149,32 @@ export default function DebtorDetail() {
           </div>
           
           {/* Amount Cards */}
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="glass-lg border-white/10 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-3 opacity-20">
-                <CreditCard className="w-12 h-12 text-red-400" />
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="glass-lg border-white/5 overflow-hidden relative rounded-3xl p-1">
+              <div className="absolute -top-4 -right-4 p-3 opacity-10 rotate-12">
+                <CreditCard className="w-24 h-24 text-white" />
               </div>
-              <CardContent className="p-4 relative z-10">
-                <div className="text-xs text-gray-400 mb-1 font-medium">Noch offen</div>
-                <div className={`text-2xl font-black ${debtor.balance > 0 ? 'bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent' : 'text-emerald-400'}`}>
+              <CardContent className="p-5 relative z-10">
+                <div className="text-xs text-gray-400 mb-1 font-bold uppercase tracking-wider">Noch offen</div>
+                <div className={`text-3xl font-black tracking-tight ${debtor.balance > 0 ? 'text-white' : 'text-emerald-400'}`}>
                   €{debtor.balance.toFixed(2)}
                 </div>
-                <div className="text-[10px] text-gray-500 mt-1">
+                <div className="text-[11px] text-gray-500 mt-2 font-medium">
                   von ursprünglich €{initialAmount.toFixed(2)}
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="glass-lg border-white/10 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-3 opacity-20">
-                <TrendingUp className="w-12 h-12 text-emerald-400" />
+            <Card className="glass-lg border-white/5 overflow-hidden relative rounded-3xl p-1">
+              <div className="absolute -top-4 -right-4 p-3 opacity-10 rotate-12">
+                <TrendingUp className="w-24 h-24 text-emerald-400" />
               </div>
-              <CardContent className="p-4 relative z-10">
-                <div className="text-xs text-gray-400 mb-1 font-medium">Bereits bezahlt</div>
-                <div className="text-2xl font-black text-emerald-400">
+              <CardContent className="p-5 relative z-10">
+                <div className="text-xs text-gray-400 mb-1 font-bold uppercase tracking-wider">Bereits bezahlt</div>
+                <div className="text-3xl font-black tracking-tight text-emerald-400">
                   €{totalPaid.toFixed(2)}
                 </div>
-                <div className="text-[10px] text-gray-500 mt-1">
+                <div className="text-[11px] text-gray-500 mt-2 font-medium">
                   in {debtor.payments.length} Zahlung{debtor.payments.length !== 1 ? 'en' : ''}
                 </div>
               </CardContent>
@@ -183,105 +183,109 @@ export default function DebtorDetail() {
 
           {/* Quick Actions (Reminder) */}
           {debtor.balance > 0 && (
-            <Card className="glass border-white/5 bg-white/5">
-              <CardContent className="p-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-blue-400" />
+            <Card className="glass-lg border-white/5 rounded-3xl p-1 overflow-hidden relative group cursor-pointer hover:bg-white/5 transition-colors">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
+                    <Clock className="w-6 h-6 text-blue-400" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-white">Erinnerung aktivieren</div>
-                    <div className="text-xs text-gray-400">Benachrichtigung vor Fälligkeit</div>
+                    <div className="text-base font-bold text-white mb-0.5">Erinnerung</div>
+                    <div className="text-xs text-gray-400 font-medium">Push vor Fälligkeit</div>
                   </div>
                 </div>
-                <div className="w-12 h-6 bg-white/10 rounded-full relative cursor-pointer">
-                  <div className="absolute left-1 top-1 w-4 h-4 bg-gray-400 rounded-full transition-all"></div>
+                <div className="w-14 h-8 bg-white/10 rounded-full relative shadow-inner p-1">
+                  <div className="absolute left-1 top-1 w-6 h-6 bg-gray-400 rounded-full shadow-md"></div>
                 </div>
               </CardContent>
             </Card>
           )}
 
           {/* Schuldenartikel */}
-          <div className="space-y-3 pt-2">
-            <div className="flex justify-between items-center px-1">
-              <h2 className="font-bold text-white text-lg">Rechnungsposten</h2>
+          <div className="space-y-4 pt-4">
+            <div className="flex justify-between items-end px-2 mb-2">
+              <h2 className="font-bold text-white text-xl tracking-tight">Rechnungsposten</h2>
               <Dialog open={isAddItemOpen} onOpenChange={setIsAddItemOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="rounded-full bg-white/10 text-white hover:bg-white/20 h-8 px-3 text-xs border-0">
-                    <Plus className="h-3 w-3 mr-1" /> Neu
+                  <Button size="sm" className="rounded-full bg-white/10 text-white hover:bg-white/20 font-bold h-9 px-4 border-0 shadow-sm">
+                    <Plus className="h-4 w-4 mr-1" /> Posten
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-[320px] rounded-xl glass-lg border-white/10">
+                <DialogContent className="max-w-[340px] rounded-3xl glass-lg border-white/10 p-6">
                   <DialogHeader>
-                    <DialogTitle className="text-white">Posten hinzufügen</DialogTitle>
+                    <DialogTitle className="text-white text-xl font-bold text-center">Posten hinzufügen</DialogTitle>
                   </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <label className="text-xs font-medium text-gray-300">Artikel Name</label>
+                  <div className="space-y-5 py-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Artikel Name</label>
                       <Input 
                         placeholder="z.B. Cola 0.5L"
                         value={formData.productName}
                         onChange={(e) => setFormData(prev => ({ ...prev, productName: e.target.value }))}
-                        className="glass border-white/15 text-white h-12"
+                        className="glass border-white/10 text-white h-14 rounded-2xl px-4 text-lg focus-visible:ring-primary/50"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-gray-300">Menge</label>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Menge</label>
                         <Input 
                           type="number"
                           placeholder="1"
                           value={formData.quantity}
                           onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
-                          className="glass border-white/15 text-white h-12 text-center"
+                          className="glass border-white/10 text-white h-14 rounded-2xl text-center text-xl font-bold focus-visible:ring-primary/50"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-gray-300">Preis/Stk (€)</label>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Preis/Stk</label>
                         <Input 
                           type="number"
                           placeholder="0.00"
                           step="0.01"
                           value={formData.unitPrice}
                           onChange={(e) => setFormData(prev => ({ ...prev, unitPrice: e.target.value }))}
-                          className="glass border-white/15 text-white h-12"
+                          className="glass border-white/10 text-white h-14 rounded-2xl px-4 text-lg font-bold focus-visible:ring-primary/50"
                         />
                       </div>
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button onClick={handleAddItem} className="w-full h-12 text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 border-none">Speichern</Button>
+                    <Button onClick={handleAddItem} className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 text-white shadow-[0_0_20px_rgba(var(--primary),0.3)] border-none">Posten speichern</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               {debtor.items.length === 0 ? (
-                <div className="text-center glass-sm border-white/5 rounded-xl py-8">
-                  <p className="text-sm text-gray-400">Keine einzelnen Posten erfasst.</p>
+                <div className="text-center glass-lg border-white/5 rounded-3xl py-10 flex flex-col items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                    <Trash2 className="w-8 h-8 text-white/20" />
+                  </div>
+                  <p className="text-base font-bold text-white mb-1">Keine Posten erfasst</p>
+                  <p className="text-sm text-gray-400">Tippe auf "Posten", um Einträge hinzuzufügen.</p>
                 </div>
               ) : (
                 debtor.items.map(item => (
-                  <div key={item.id} className="glass-sm border-white/5 p-3 rounded-xl flex justify-between items-center group hover:bg-white/5 transition-colors">
+                  <div key={item.id} className="glass-lg border-white/5 p-4 rounded-3xl flex justify-between items-center group hover:bg-white/5 transition-colors">
                     <div className="flex-1">
-                      <div className="font-medium text-sm text-white mb-1">{item.productName}</div>
-                      <div className="flex items-center gap-2 text-xs text-gray-400">
-                        <span className="bg-white/10 px-1.5 py-0.5 rounded text-white">{item.quantity}x</span>
+                      <div className="font-bold text-base text-white mb-1">{item.productName}</div>
+                      <div className="flex items-center gap-2 text-xs font-medium text-gray-400">
+                        <span className="bg-white/10 px-2 py-0.5 rounded-md text-white">{item.quantity}x</span>
                         <span>à €{item.unitPrice.toFixed(2)}</span>
-                        <span className="text-gray-600">•</span>
+                        <span className="text-gray-600 px-1">•</span>
                         <span>{new Date(item.date).toLocaleDateString('de-DE')}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-white">€{item.totalPrice.toFixed(2)}</span>
+                      <span className="font-black text-white text-lg">€{item.totalPrice.toFixed(2)}</span>
                       <Button 
                         size="icon" 
                         variant="ghost" 
-                        className="h-8 w-8 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-400/10"
+                        className="h-10 w-10 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition-colors"
                         onClick={() => handleRemoveItem(item.id)}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-5 w-5" />
                       </Button>
                     </div>
                   </div>
@@ -292,23 +296,23 @@ export default function DebtorDetail() {
 
           {/* Zahlungen */}
           {debtor.payments.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-white/10">
-              <h2 className="font-bold text-white text-lg px-1">Zahlungsverlauf</h2>
-              <div className="glass-sm border-white/5 rounded-xl overflow-hidden">
+            <div className="space-y-4 pt-6 border-t border-white/5">
+              <h2 className="font-bold text-white text-xl px-2 tracking-tight">Zahlungsverlauf</h2>
+              <div className="glass-lg border-white/5 rounded-3xl overflow-hidden p-1">
                 {[...debtor.payments].reverse().map((payment, idx, arr) => (
-                  <div key={idx} className={`flex justify-between items-center p-3 ${idx !== arr.length - 1 ? 'border-b border-white/5' : ''}`}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                        <TrendingUp className="w-4 h-4 text-emerald-400" />
+                  <div key={idx} className={`flex justify-between items-center p-4 ${idx !== arr.length - 1 ? 'border-b border-white/5' : ''}`}>
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center shadow-inner">
+                        <TrendingUp className="w-5 h-5 text-emerald-400" />
                       </div>
                       <div>
-                        <div className="text-sm font-medium text-white">Zahlung erhalten</div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-base font-bold text-white mb-0.5">Zahlung</div>
+                        <div className="text-xs text-gray-400 font-medium">
                           {new Date(payment.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                         </div>
                       </div>
                     </div>
-                    <span className="font-bold text-emerald-400">+€{payment.amount.toFixed(2)}</span>
+                    <span className="font-black text-emerald-400 text-lg">+€{payment.amount.toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -319,27 +323,27 @@ export default function DebtorDetail() {
 
       {/* Sticky Bottom Payment Button */}
       {debtor.balance > 0 && (
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background/95 to-transparent pt-8 z-20">
-          <div className="max-w-4xl mx-auto">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background/95 to-transparent pt-12 z-50 pointer-events-none pb-8">
+          <div className="max-w-4xl mx-auto pointer-events-auto">
             <Dialog open={isPayOpen} onOpenChange={setIsPayOpen}>
               <DialogTrigger asChild>
-                <Button size="lg" className="w-full h-14 text-lg font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-xl shadow-emerald-500/20 border-none rounded-2xl gap-2">
+                <Button size="lg" className="w-full h-16 text-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-[0_10px_30px_rgba(16,185,129,0.3)] border-none rounded-3xl gap-2 active:scale-[0.98] transition-all">
                   <CreditCard className="h-6 w-6" /> Zahlung erfassen
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-[320px] rounded-2xl glass-lg border-white/10">
+              <DialogContent className="max-w-[340px] rounded-3xl glass-lg border-white/10 p-6">
                 <DialogHeader>
-                  <DialogTitle className="text-white text-xl">Zahlung buchen</DialogTitle>
+                  <DialogTitle className="text-white text-xl font-bold text-center">Zahlung buchen</DialogTitle>
                 </DialogHeader>
-                <div className="py-4 space-y-4">
-                  <div className="text-center p-5 glass rounded-2xl border border-white/5 bg-black/20">
-                    <div className="text-sm text-gray-400 mb-1">{debtor.name}</div>
-                    <div className="text-4xl font-black text-red-400">€{debtor.balance.toFixed(2)}</div>
-                    <div className="text-xs text-gray-500 mt-2 uppercase tracking-wider font-bold">Noch offen</div>
+                <div className="py-4 space-y-6">
+                  <div className="text-center p-6 glass rounded-3xl border border-white/5 bg-black/20 shadow-inner">
+                    <div className="text-sm font-medium text-gray-400 mb-2">{debtor.name}</div>
+                    <div className="text-5xl font-black text-white tracking-tighter">€{debtor.balance.toFixed(2)}</div>
+                    <div className="text-xs font-bold text-red-400 mt-2 uppercase tracking-widest">Noch offen</div>
                   </div>
                   
-                  <div className="space-y-3">
-                    <label className="text-xs font-medium text-gray-300">Teil- oder Vollzahlung (€)</label>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Zahlbetrag (€)</label>
                     <div className="flex gap-2">
                       <Input 
                         type="number"
@@ -347,11 +351,11 @@ export default function DebtorDetail() {
                         placeholder={debtor.balance.toFixed(2)}
                         value={payAmount}
                         onChange={(e) => setPayAmount(e.target.value)}
-                        className="glass border-white/20 text-white rounded-xl h-14 text-2xl font-bold flex-1 text-center"
+                        className="glass border-white/10 text-white rounded-2xl h-14 text-2xl font-bold flex-1 text-center focus-visible:ring-emerald-500/50"
                       />
                       <Button 
                         variant="outline" 
-                        className="h-14 px-4 glass border-white/10 text-gray-300 rounded-xl whitespace-nowrap font-bold"
+                        className="h-14 px-5 glass border-white/10 text-white rounded-2xl whitespace-nowrap font-bold hover:bg-white/10"
                         onClick={() => setPayAmount(debtor.balance.toFixed(2))}
                       >
                         Voll
@@ -359,12 +363,12 @@ export default function DebtorDetail() {
                     </div>
                   </div>
                 </div>
-                <DialogFooter className="flex-col gap-2 sm:flex-col">
-                  <Button onClick={handlePay} className="w-full h-14 text-lg font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg shadow-emerald-500/20 border-none rounded-xl" disabled={!payAmount}>
-                    Buchen
+                <DialogFooter className="flex-col gap-3 sm:flex-col mt-2">
+                  <Button onClick={handlePay} className="w-full h-14 text-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.3)] border-none rounded-2xl" disabled={!payAmount}>
+                    Jetzt buchen
                   </Button>
                   <DialogClose asChild>
-                    <Button variant="ghost" className="w-full h-12 text-gray-400 rounded-xl">Abbrechen</Button>
+                    <Button variant="ghost" className="w-full h-12 text-gray-400 font-semibold hover:text-white hover:bg-white/5 rounded-2xl">Abbrechen</Button>
                   </DialogClose>
                 </DialogFooter>
               </DialogContent>

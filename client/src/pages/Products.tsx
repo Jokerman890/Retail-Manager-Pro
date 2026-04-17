@@ -141,134 +141,134 @@ export default function Products() {
 
   return (
     <Layout title="Artikel">
-      <div className="p-4 space-y-4 animate-fadeInUp pb-24">
+      <div className="p-4 space-y-4 animate-fadeInUp pb-32 max-w-4xl mx-auto">
         
-        <div className="flex justify-between items-center">
-          <h2 className="text-sm font-medium text-gray-400">{state.products.length} Artikel</h2>
+        <div className="flex justify-between items-center mb-2">
+          <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">{state.products.length} Artikel gefunden</h2>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="default" className="gap-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700" onClick={handleOpenAdd}>
-                <Plus className="h-4 w-4" /> Neu
+              <Button size="sm" variant="default" className="rounded-full bg-primary text-white shadow-[0_0_20px_rgba(var(--primary),0.4)] font-bold px-4" onClick={handleOpenAdd}>
+                <Plus className="h-4 w-4 mr-1" /> Neu
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-[340px] rounded-xl max-h-[90vh] overflow-y-auto glass-lg border-white/10">
+            <DialogContent className="max-w-[340px] rounded-3xl max-h-[90vh] overflow-y-auto glass-lg border-white/10 p-6">
               <DialogHeader>
-                <DialogTitle className="text-white">{editingId ? "Artikel bearbeiten" : "Neuer Artikel"}</DialogTitle>
+                <DialogTitle className="text-white text-xl font-bold text-center">{editingId ? "Artikel bearbeiten" : "Neuer Artikel"}</DialogTitle>
               </DialogHeader>
 
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Name</label>
+              <div className="space-y-5 py-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Name</label>
                   <Input 
                     placeholder="Artikelname" 
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className="glass border-white/15 text-white rounded-lg"
+                    className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus-visible:ring-primary/50"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-300">Preis (€)</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Preis (€)</label>
                     <Input 
                       type="number" 
                       placeholder="0.00" 
                       step="0.01"
                       value={formData.price}
                       onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                      className="glass border-white/15 text-white rounded-lg"
+                      className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg font-bold focus-visible:ring-primary/50"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-300">Bestand</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Bestand</label>
                     <Input 
                       type="number" 
                       placeholder="0" 
                       value={formData.stock}
                       onChange={(e) => setFormData(prev => ({ ...prev, stock: e.target.value }))}
-                      className="glass border-white/15 text-white rounded-lg"
+                      className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg font-bold focus-visible:ring-primary/50"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Kategorie</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Kategorie</label>
                   <Select value={formData.category} onValueChange={(val) => setFormData(prev => ({ ...prev, category: val }))}>
-                    <SelectTrigger className="glass border-white/15 text-white rounded-lg">
+                    <SelectTrigger className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus:ring-primary/50">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="glass border-white/15">
+                    <SelectContent className="glass-lg border-white/10 rounded-2xl">
                       {CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        <SelectItem key={cat} value={cat} className="rounded-xl focus:bg-white/10">{cat}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Farbe</label>
-                  <div className="grid grid-cols-4 gap-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Farbe</label>
+                  <div className="grid grid-cols-4 gap-3 p-1">
                     {COLORS.map(color => (
                       <button
                         key={color}
-                        className={`h-10 rounded-lg ${color} border-2 transition-all ${formData.color === color ? 'border-white ring-2 ring-purple-500' : 'border-transparent'}`}
+                        className={`h-12 rounded-xl ${color} border-2 transition-all shadow-inner ${formData.color === color ? 'border-white ring-2 ring-primary/50 scale-110' : 'border-transparent hover:scale-105'}`}
                         onClick={() => setFormData(prev => ({ ...prev, color }))}
                       />
                     ))}
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Foto</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Foto</label>
                   {formData.image && (
-                    <div className="mb-2 w-full h-24 glass rounded-lg overflow-hidden border border-white/10">
+                    <div className="mb-3 w-full h-32 glass rounded-2xl overflow-hidden border border-white/10 shadow-inner">
                       <img src={formData.image} alt="preview" className="w-full h-full object-cover" />
                     </div>
                   )}
-                  <label className="flex items-center gap-2 px-3 py-2 glass rounded-lg cursor-pointer hover:border-white/30 transition">
-                    <ImageIcon className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm text-gray-300">Bild hochladen</span>
+                  <label className="flex items-center justify-center gap-2 px-4 h-14 glass border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors shadow-inner">
+                    <ImageIcon className="h-5 w-5 text-gray-400" />
+                    <span className="text-sm font-bold text-gray-300">Bild hochladen</span>
                     <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                   </label>
                 </div>
               </div>
 
-              <DialogFooter className="flex-col gap-2 sm:flex-col">
-                <Button onClick={handleSave} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">{editingId ? "Aktualisieren" : "Hinzufügen"}</Button>
+              <DialogFooter className="flex-col gap-3 sm:flex-col mt-2">
+                <Button onClick={handleSave} className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 shadow-[0_0_20px_rgba(var(--primary),0.3)] text-white border-none">{editingId ? "Aktualisieren" : "Artikel speichern"}</Button>
                 <DialogClose asChild>
-                  <Button variant="outline" className="glass border-white/15">Abbrechen</Button>
+                  <Button variant="ghost" className="w-full h-12 rounded-2xl text-gray-400 font-semibold hover:text-white hover:bg-white/5">Abbrechen</Button>
                 </DialogClose>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
 
-        <div className="space-y-3 animate-stagger">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-stagger">
           {state.products.map(product => (
-            <Card key={product.id} className="glass-sm border-white/10 overflow-hidden hover:border-white/20 transition-all duration-300">
-              <div className="flex gap-3 p-3">
-                <div className={`w-16 h-16 rounded-lg ${product.color} flex items-center justify-center shrink-0 text-center text-xs font-semibold bg-opacity-70 backdrop-blur-sm`}>
+            <Card key={product.id} className="glass-lg border-white/5 overflow-hidden hover:bg-white/5 transition-all duration-200 rounded-3xl p-1">
+              <div className="flex gap-4 p-3">
+                <div className={`w-20 h-20 rounded-2xl ${product.color} flex items-center justify-center shrink-0 text-center text-xs font-semibold bg-opacity-80 backdrop-blur-md shadow-inner border border-white/10 overflow-hidden`}>
                   {product.image ? (
-                    <img src={product.image} alt={product.name} className="w-full h-full object-cover rounded-lg" />
+                    <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
                   ) : (
-                    product.name.substring(0, 3)
+                    <span className="text-2xl font-black">{product.name.charAt(0)}</span>
                   )}
                 </div>
                 
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm text-white truncate">{product.name}</div>
-                  <div className="text-xs text-gray-400 mt-1">{product.category}</div>
-                  <div className="flex gap-2 mt-2 text-xs">
-                    <span className="glass-sm border-white/10 text-purple-400 px-2 py-1 rounded-full font-medium">€{product.price.toFixed(2)}</span>
-                    <span className="glass-sm border-white/10 px-2 py-1 rounded-full text-gray-400">{product.stock} auf Lager</span>
+                <div className="flex-1 min-w-0 flex flex-col justify-center">
+                  <div className="font-bold text-lg text-white truncate leading-tight mb-1">{product.name}</div>
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">{product.category}</div>
+                  <div className="flex gap-2 text-xs">
+                    <span className="glass border-white/5 text-primary px-2.5 py-1 rounded-md font-bold shadow-inner">€{product.price.toFixed(2)}</span>
+                    <span className="glass border-white/5 px-2.5 py-1 rounded-md font-bold text-gray-300 shadow-inner">{product.stock} Stück</span>
                   </div>
                 </div>
 
-                <div className="flex gap-2 shrink-0">
-                  <Button size="icon" variant="outline" className="h-8 w-8 rounded-full glass border-white/15" onClick={() => handleOpenEdit(product)}>
+                <div className="flex flex-col gap-2 shrink-0 justify-center">
+                  <Button size="icon" variant="ghost" className="h-9 w-9 rounded-full bg-white/5 hover:bg-white/10 text-white" onClick={() => handleOpenEdit(product)}>
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button size="icon" variant="destructive" className="h-8 w-8 rounded-full" onClick={() => handleDelete(product.id)}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-500/10" onClick={() => handleDelete(product.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

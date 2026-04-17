@@ -114,35 +114,35 @@ export default function POS() {
 
   return (
     <Layout title="Verkauf">
-      <div className="flex flex-col h-full lg:flex-row gap-4 max-w-6xl mx-auto">
+      <div className="flex flex-col h-full lg:flex-row gap-4 max-w-6xl mx-auto pb-24 lg:pb-0">
         
         {/* LEFT COLUMN: Products Area */}
-        <div className="flex-1 flex flex-col min-h-0 order-2 lg:order-1">
+        <div className="flex-1 flex flex-col min-h-0 order-2 lg:order-1 px-4 lg:px-0">
           {/* Top Area: Search */}
           <div className="mb-4 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
             <Input 
               placeholder="Produkte suchen..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 glass border-white/10 h-12 text-lg rounded-xl"
+              className="pl-14 glass border-white/10 h-16 text-xl rounded-2xl shadow-xl shadow-black/20 focus-visible:ring-primary/50"
             />
           </div>
           
-          <ScrollArea className="flex-1 pr-2">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-24 lg:pb-4 animate-stagger">
+          <ScrollArea className="flex-1 pr-2 -mr-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 animate-stagger">
               {filteredProducts.map((product) => (
                 <Card 
                   key={product.id} 
-                  className="glass-sm border-white/10 overflow-hidden cursor-pointer active:scale-95 transition-all duration-200 group hover:border-white/20 hover:shadow-lg hover:shadow-purple-500/10"
+                  className="glass-lg border-white/5 overflow-hidden cursor-pointer active:scale-[0.98] transition-all duration-200 group hover:bg-white/5 rounded-3xl p-1"
                   onClick={() => addToCart(product)}
                 >
-                  <div className={`h-16 ${product.color} flex flex-col justify-center items-center p-2 text-center bg-opacity-70 backdrop-blur-sm`}>
-                    <span className="font-bold text-sm leading-tight line-clamp-2">{product.name}</span>
+                  <div className={`h-20 rounded-2xl ${product.color} flex flex-col justify-center items-center p-2 text-center bg-opacity-80 backdrop-blur-md shadow-inner border border-white/10`}>
+                    <span className="font-bold text-base leading-tight line-clamp-2">{product.name}</span>
                   </div>
-                  <CardContent className="p-3 flex justify-between items-center text-sm backdrop-blur-sm">
-                    <span className="font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">€{product.price.toFixed(2)}</span>
-                    <span className="text-gray-400 text-xs">{product.stock}</span>
+                  <CardContent className="p-3 flex justify-between items-center text-sm">
+                    <span className="font-black text-white text-lg">€{product.price.toFixed(2)}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-white/5 px-2 py-1 rounded-md">{product.stock} Stk</span>
                   </CardContent>
                 </Card>
               ))}
@@ -151,40 +151,44 @@ export default function POS() {
         </div>
 
         {/* RIGHT COLUMN: Cashier / Checkout Area */}
-        <div className="w-full lg:w-[400px] flex flex-col border-l border-white/5 order-1 lg:order-2 bg-background/50 z-20">
+        <div className="w-full lg:w-[420px] flex flex-col order-1 lg:order-2 bg-black/20 backdrop-blur-xl lg:rounded-3xl border border-white/5 shadow-2xl lg:mb-4 lg:mr-4 z-20 overflow-hidden relative">
           
           {/* Middle Area: Cart List */}
-          <ScrollArea className="flex-1 min-h-[200px] p-4 border-b border-white/5">
+          <ScrollArea className="flex-1 min-h-[250px] p-4">
             {state.cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-gray-500 opacity-50">
-                <ShoppingCart className="w-12 h-12 mb-2" />
-                <p>Warenkorb ist leer</p>
+              <div className="h-full flex flex-col items-center justify-center text-gray-500 opacity-60 min-h-[200px]">
+                <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-4 shadow-inner">
+                  <ShoppingCart className="w-10 h-10 text-white/40" />
+                </div>
+                <p className="font-bold text-lg text-white mb-1">Warenkorb leer</p>
+                <p className="text-sm font-medium">Tippe auf Artikel zum Hinzufügen</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {state.cart.map((item) => (
-                  <div key={item.product.id} className="glass-sm border-white/5 flex items-center p-2 rounded-lg gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-sm text-white truncate">{item.product.name}</div>
-                      <div className="text-xs text-gray-400">€{item.product.price.toFixed(2)}</div>
+                  <div key={item.product.id} className="glass-lg border-white/5 flex items-center p-3 rounded-2xl gap-3 shadow-sm relative overflow-hidden group hover:bg-white/5 transition-colors">
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/50" />
+                    <div className="flex-1 min-w-0 pl-1">
+                      <div className="font-bold text-base text-white truncate leading-tight mb-0.5">{item.product.name}</div>
+                      <div className="text-xs font-medium text-gray-400">€{item.product.price.toFixed(2)}</div>
                     </div>
                     
-                    <div className="flex items-center gap-1 bg-white/5 rounded-lg p-1">
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-md" onClick={() => removeFromCart(item.product.id)}>
+                    <div className="flex items-center gap-1 glass rounded-xl p-1 shadow-inner border border-white/5">
+                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => removeFromCart(item.product.id)}>
                         <Minus className="h-4 w-4" />
                       </Button>
-                      <span className="w-6 text-center font-bold text-sm">{item.quantity}</span>
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-md" onClick={() => addToCart(item.product)}>
+                      <span className="w-8 text-center font-black text-base">{item.quantity}</span>
+                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => addToCart(item.product)}>
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>
                     
-                    <div className="font-bold text-sm w-16 text-right">
+                    <div className="font-black text-base w-16 text-right text-white">
                       €{(item.product.price * item.quantity).toFixed(2)}
                     </div>
                     
-                    <Button size="icon" variant="ghost" className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-400/10 ml-1" onClick={() => deleteFromCart(item.product.id)}>
-                      <Trash2 className="h-4 w-4" />
+                    <Button size="icon" variant="ghost" className="h-10 w-10 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors" onClick={() => deleteFromCart(item.product.id)}>
+                      <Trash2 className="h-5 w-5" />
                     </Button>
                   </div>
                 ))}
@@ -193,90 +197,90 @@ export default function POS() {
           </ScrollArea>
 
           {/* Bottom Area: Checkout Terminal */}
-          <div className="p-4 bg-black/40 backdrop-blur-md sticky bottom-0">
+          <div className="p-5 glass-lg border-t border-white/10 bg-black/40 relative z-30">
             {/* Total Display */}
-            <div className="flex justify-between items-end mb-4">
-              <span className="text-gray-400 text-sm font-medium">Gesamt</span>
-              <span className="text-4xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <div className="flex justify-between items-end mb-5">
+              <span className="text-gray-400 text-sm font-bold uppercase tracking-wider">Gesamt</span>
+              <span className="text-5xl font-black text-white tracking-tighter shadow-sm">
                 €{total.toFixed(2)}
               </span>
             </div>
 
             {/* Payment Method Selector */}
-            <div className="grid grid-cols-3 gap-2 mb-4">
+            <div className="grid grid-cols-3 gap-3 mb-5">
               <Button 
                 variant={paymentMethod === "Bar" ? "default" : "outline"} 
-                className={`flex flex-col h-14 gap-1 text-xs rounded-xl transition-all ${paymentMethod === "Bar" ? "glass-lg border-purple-500/50 bg-gradient-to-br from-purple-500/30 to-pink-500/30 text-white" : "glass border-white/10 text-gray-400 hover:text-white"}`}
+                className={`flex flex-col h-16 gap-1 text-xs rounded-2xl transition-all font-bold ${paymentMethod === "Bar" ? "bg-primary text-white shadow-[0_0_20px_rgba(var(--primary),0.4)] border-none" : "glass border-white/10 text-gray-400 hover:text-white hover:bg-white/5"}`}
                 onClick={() => setPaymentMethod("Bar")}
                 disabled={total === 0}
               >
-                <Banknote className="h-5 w-5" />
+                <Banknote className="h-6 w-6" />
                 <span>Bar</span>
               </Button>
               <Button 
                 variant={paymentMethod === "Karte" ? "default" : "outline"} 
-                className={`flex flex-col h-14 gap-1 text-xs rounded-xl transition-all ${paymentMethod === "Karte" ? "glass-lg border-blue-500/50 bg-gradient-to-br from-blue-500/30 to-cyan-500/30 text-white" : "glass border-white/10 text-gray-400 hover:text-white"}`}
+                className={`flex flex-col h-16 gap-1 text-xs rounded-2xl transition-all font-bold ${paymentMethod === "Karte" ? "bg-blue-500 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] border-none" : "glass border-white/10 text-gray-400 hover:text-white hover:bg-white/5"}`}
                 onClick={() => setPaymentMethod("Karte")}
                 disabled={total === 0}
               >
-                <CreditCard className="h-5 w-5" />
+                <CreditCard className="h-6 w-6" />
                 <span>Karte</span>
               </Button>
               <Button 
                 variant={paymentMethod === "Offen" ? "default" : "outline"} 
-                className={`flex flex-col h-14 gap-1 text-xs rounded-xl transition-all ${paymentMethod === "Offen" ? "glass-lg border-orange-500/50 bg-gradient-to-br from-orange-500/30 to-red-500/30 text-white" : "glass border-white/10 text-gray-400 hover:text-white"}`}
+                className={`flex flex-col h-16 gap-1 text-xs rounded-2xl transition-all font-bold ${paymentMethod === "Offen" ? "bg-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.4)] border-none" : "glass border-white/10 text-gray-400 hover:text-white hover:bg-white/5"}`}
                 onClick={() => setPaymentMethod("Offen")}
                 disabled={total === 0}
               >
-                <FileText className="h-5 w-5" />
+                <FileText className="h-6 w-6" />
                 <span>Offen</span>
               </Button>
             </div>
 
             {/* Dynamic Payment Panels */}
             {total > 0 && (
-              <div className="mb-4 animate-fadeInUp min-h-[120px]">
+              <div className="mb-5 animate-fadeInUp min-h-[140px]">
                 
                 {/* BAR PANEL */}
                 {paymentMethod === "Bar" && (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0" onClick={setExactAmount}>Exakt</Button>
-                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0" onClick={() => addQuickAmount(5)}>+5€</Button>
-                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0" onClick={() => addQuickAmount(10)}>+10€</Button>
-                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0" onClick={() => addQuickAmount(20)}>+20€</Button>
-                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0" onClick={() => addQuickAmount(50)}>+50€</Button>
+                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0 h-10 rounded-xl font-bold px-4 hover:bg-white/10" onClick={setExactAmount}>Exakt</Button>
+                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0 h-10 rounded-xl font-bold px-4 hover:bg-white/10" onClick={() => addQuickAmount(5)}>+5€</Button>
+                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0 h-10 rounded-xl font-bold px-4 hover:bg-white/10" onClick={() => addQuickAmount(10)}>+10€</Button>
+                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0 h-10 rounded-xl font-bold px-4 hover:bg-white/10" onClick={() => addQuickAmount(20)}>+20€</Button>
+                      <Button size="sm" variant="outline" className="glass border-white/10 shrink-0 h-10 rounded-xl font-bold px-4 hover:bg-white/10" onClick={() => addQuickAmount(50)}>+50€</Button>
                     </div>
                     
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       <div className="flex-1">
-                        <Label className="text-xs text-gray-400 mb-1 block">Erhalten</Label>
+                        <Label className="text-xs text-gray-400 mb-1.5 block font-bold uppercase tracking-wider px-1">Gegeben (€)</Label>
                         <Input 
                           type="number" 
                           placeholder="0.00"
                           step="0.01"
                           value={barAmount}
                           onChange={(e) => setBarAmount(e.target.value)}
-                          className="glass border-white/20 text-white text-xl h-12 font-bold"
+                          className="glass border-white/10 text-white text-2xl h-16 font-black rounded-2xl px-4 focus-visible:ring-primary/50 text-center"
                         />
                       </div>
-                      <div className="flex-1 text-right">
+                      <div className="flex-1 text-right glass-lg border-white/5 rounded-2xl p-3 h-16 flex flex-col justify-center">
                         {barAmount ? (
                           isUnderpaid ? (
                             <>
-                              <div className="text-xs text-red-400 mb-1">Fehlbetrag</div>
-                              <div className="text-xl font-bold text-red-400">€{missingAmount.toFixed(2)}</div>
+                              <div className="text-[10px] text-red-400 mb-0.5 font-bold uppercase tracking-wider">Fehlbetrag</div>
+                              <div className="text-2xl font-black text-red-400">€{missingAmount.toFixed(2)}</div>
                             </>
                           ) : (
                             <>
-                              <div className="text-xs text-emerald-400 mb-1">Rückgeld</div>
-                              <div className="text-xl font-bold text-emerald-400">€{changeAmount.toFixed(2)}</div>
+                              <div className="text-[10px] text-emerald-400 mb-0.5 font-bold uppercase tracking-wider">Rückgeld</div>
+                              <div className="text-2xl font-black text-emerald-400">€{changeAmount.toFixed(2)}</div>
                             </>
                           )
                         ) : (
                           <>
-                            <div className="text-xs text-gray-500 mb-1">Rückgeld</div>
-                            <div className="text-xl font-bold text-gray-600">€0.00</div>
+                            <div className="text-[10px] text-gray-500 mb-0.5 font-bold uppercase tracking-wider">Rückgeld</div>
+                            <div className="text-2xl font-black text-gray-500">€0.00</div>
                           </>
                         )}
                       </div>
@@ -286,29 +290,31 @@ export default function POS() {
 
                 {/* KARTE PANEL */}
                 {paymentMethod === "Karte" && (
-                  <div className="h-[104px] flex items-center justify-center glass-sm border-white/5 rounded-xl text-center p-4">
+                  <div className="h-[128px] flex items-center justify-center glass-lg border-blue-500/20 bg-blue-500/5 rounded-2xl text-center p-4">
                     <div>
-                      <CreditCard className="w-8 h-8 mx-auto mb-2 text-blue-400 opacity-50" />
-                      <p className="text-sm text-gray-300">Bereit für Kartenzahlung.</p>
+                      <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3 animate-pulse">
+                        <CreditCard className="w-8 h-8 text-blue-400" />
+                      </div>
+                      <p className="text-sm font-bold text-white">Bitte Karte vorhalten</p>
                     </div>
                   </div>
                 )}
 
                 {/* OFFEN PANEL */}
                 {paymentMethod === "Offen" && (
-                  <div className="space-y-3 glass-sm border-orange-500/20 p-3 rounded-xl">
+                  <div className="space-y-3 glass-lg border-orange-500/20 bg-orange-500/5 p-4 rounded-2xl h-[128px] flex flex-col justify-center">
                     <div>
                       <Input 
                         placeholder="Kundenname (Pflichtfeld)" 
                         value={debtName}
                         onChange={(e) => setDebtName(e.target.value)}
-                        className="glass border-white/10 h-10 mb-2"
+                        className="glass border-white/10 h-12 mb-3 rounded-xl focus-visible:ring-orange-500/50"
                       />
                       <Input 
                         placeholder="Telefonnummer (Optional)" 
                         value={debtPhone}
                         onChange={(e) => setDebtPhone(e.target.value)}
-                        className="glass border-white/10 h-10"
+                        className="glass border-white/10 h-12 rounded-xl focus-visible:ring-orange-500/50"
                       />
                     </div>
                   </div>
@@ -319,12 +325,16 @@ export default function POS() {
             {/* Finalize Button */}
             <Button 
               size="lg" 
-              className={`w-full h-14 text-lg font-bold transition-all ${
+              className={`w-full h-16 text-xl font-black transition-all rounded-2xl ${
                 total === 0 
-                  ? "opacity-50 cursor-not-allowed glass border-white/5" 
+                  ? "opacity-50 cursor-not-allowed glass border-white/5 text-gray-500" 
                   : isUnderpaid
                     ? "bg-red-500/20 text-red-200 border border-red-500/50 hover:bg-red-500/30"
-                    : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 glow-primary text-white shadow-xl shadow-purple-500/20"
+                    : paymentMethod === "Karte"
+                      ? "bg-blue-500 hover:bg-blue-400 text-white shadow-[0_10px_30px_rgba(59,130,246,0.3)] border-none"
+                      : paymentMethod === "Offen"
+                        ? "bg-orange-500 hover:bg-orange-400 text-white shadow-[0_10px_30px_rgba(249,115,22,0.3)] border-none"
+                        : "bg-emerald-500 hover:bg-emerald-400 text-white shadow-[0_10px_30px_rgba(16,185,129,0.3)] border-none"
               }`} 
               onClick={handleCheckout}
               disabled={total === 0 || !!isUnderpaid}

@@ -90,7 +90,7 @@ export default function Debtors() {
 
   return (
     <Layout title="Schulden">
-      <div className="p-4 space-y-4 animate-fadeInUp pb-24 max-w-4xl mx-auto">
+      <div className="p-4 space-y-4 animate-fadeInUp pb-32 max-w-4xl mx-auto">
         
         {/* Header Area */}
         <div className="flex justify-between items-center mb-2">
@@ -98,7 +98,7 @@ export default function Debtors() {
             <Button 
               size="sm" 
               variant={filterStatus === "alle" ? "default" : "outline"}
-              className={`rounded-full h-8 text-xs ${filterStatus === "alle" ? "bg-purple-600 text-white border-transparent" : "glass border-white/10 text-gray-300"}`}
+              className={`rounded-full h-8 text-xs font-semibold ${filterStatus === "alle" ? "bg-white text-black border-transparent" : "glass border-white/10 text-white"}`}
               onClick={() => setFilterStatus("alle")}
             >
               Alle
@@ -106,7 +106,7 @@ export default function Debtors() {
             <Button 
               size="sm" 
               variant={filterStatus === "offen" ? "default" : "outline"}
-              className={`rounded-full h-8 text-xs ${filterStatus === "offen" ? "bg-blue-500/20 text-blue-400 border-blue-500/30" : "glass border-white/10 text-gray-300"}`}
+              className={`rounded-full h-8 text-xs font-semibold ${filterStatus === "offen" ? "bg-blue-500 text-white border-blue-400/50 shadow-[0_0_15px_rgba(59,130,246,0.3)]" : "glass border-white/10 text-white"}`}
               onClick={() => setFilterStatus("offen")}
             >
               Offen
@@ -114,7 +114,7 @@ export default function Debtors() {
             <Button 
               size="sm" 
               variant={filterStatus === "fällig" ? "default" : "outline"}
-              className={`rounded-full h-8 text-xs ${filterStatus === "fällig" ? "bg-red-500/20 text-red-400 border-red-500/30" : "glass border-white/10 text-gray-300"}`}
+              className={`rounded-full h-8 text-xs font-semibold ${filterStatus === "fällig" ? "bg-red-500 text-white border-red-400/50 shadow-[0_0_15px_rgba(239,68,68,0.3)]" : "glass border-white/10 text-white"}`}
               onClick={() => setFilterStatus("fällig")}
             >
               Fällig
@@ -123,28 +123,36 @@ export default function Debtors() {
 
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white shrink-0 shadow-lg shadow-purple-500/20">
-                + Neu
+              <Button size="sm" className="rounded-full bg-primary text-white shrink-0 shadow-[0_0_20px_rgba(var(--primary),0.4)] font-bold px-4">
+                <Plus className="w-4 h-4 mr-1" /> Neu
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-[320px] rounded-xl glass-lg border-white/10">
+            <DialogContent className="max-w-[320px] rounded-3xl glass-lg border-white/10 p-6">
               <DialogHeader>
-                <DialogTitle className="text-white">Neuer Kunde</DialogTitle>
+                <DialogTitle className="text-white text-xl font-bold text-center">Neuer Kunde</DialogTitle>
               </DialogHeader>
-              <div className="py-4 space-y-3">
-                <Input 
-                  placeholder="Name des Kunden..." 
-                  value={newDebtorName}
-                  onChange={(e) => setNewDebtorName(e.target.value)}
-                  className="glass border-white/15 text-white rounded-lg h-12"
-                />
-                <Input 
-                  placeholder="Telefon (Optional)" 
-                  className="glass border-white/15 text-white rounded-lg h-12"
-                />
+              <div className="py-4 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-gray-400 px-1">Name</label>
+                  <Input 
+                    placeholder="Max Mustermann" 
+                    value={newDebtorName}
+                    onChange={(e) => setNewDebtorName(e.target.value)}
+                    className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus-visible:ring-primary/50 focus-visible:border-primary/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-gray-400 px-1">Telefonnummer (Optional)</label>
+                  <Input 
+                    placeholder="0170 1234567" 
+                    className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus-visible:ring-primary/50 focus-visible:border-primary/50"
+                  />
+                </div>
               </div>
               <DialogFooter>
-                <Button onClick={handleAddDebtor} className="w-full h-12 text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 glow-primary shadow-xl">Speichern</Button>
+                <Button onClick={handleAddDebtor} className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 text-white shadow-[0_0_20px_rgba(var(--primary),0.3)]">
+                  Kunde anlegen
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -155,76 +163,74 @@ export default function Debtors() {
           {sortedDebtors.map(debtor => {
             const status = getStatus(debtor);
             return (
-              <Card key={debtor.id} className="glass-sm border-white/10 cursor-pointer hover:border-white/20 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300" onClick={() => setLocation(`/debtor/${debtor.id}`)}>
+              <Card key={debtor.id} className="glass-lg border-white/5 cursor-pointer hover:bg-white/5 active:scale-[0.98] transition-all duration-200 overflow-hidden" onClick={() => setLocation(`/debtor/${debtor.id}`)}>
                 <CardContent className="p-4">
-                  <div className="flex items-start gap-3 justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <Avatar className="h-12 w-12 border border-white/10 bg-gradient-to-br from-purple-500/30 to-pink-500/30 shrink-0">
-                        <AvatarFallback className="text-white font-bold text-lg">
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                      <Avatar className="h-14 w-14 rounded-2xl border border-white/10 bg-gradient-to-br from-primary/30 to-accent/30 shrink-0 shadow-inner">
+                        <AvatarFallback className="text-white font-black text-xl">
                           {debtor.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <div className="font-bold text-base text-white truncate">{debtor.name}</div>
-                          {debtor.balance > 0 && (
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${status.bg} ${status.color} whitespace-nowrap`}>
-                              {status.label}
+                      <div className="flex-1 min-w-0 flex flex-col justify-center">
+                        <div className="font-bold text-lg text-white truncate leading-tight mb-1">{debtor.name}</div>
+                        <div className="flex items-center gap-2">
+                          {debtor.balance > 0 ? (
+                            <>
+                              <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${status.bg} ${status.color}`}>
+                                {status.label}
+                              </span>
+                              <span className="text-xs text-gray-500 font-medium flex items-center gap-1">
+                                <Calendar className="w-3 h-3" /> in 3 Tagen
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400">
+                              Abgeschlossen
                             </span>
-                          )}
-                        </div>
-                        
-                        <div className="flex items-center gap-3">
-                          <div className={`text-sm font-black ${debtor.balance > 0 ? 'bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent' : 'text-emerald-400'}`}>
-                            {debtor.balance > 0 ? `€${debtor.balance.toFixed(2)}` : 'Bezahlt'}
-                          </div>
-                          
-                          {debtor.balance > 0 && (
-                            <div className="flex items-center gap-1 text-[11px] text-gray-500">
-                              <Calendar className="w-3 h-3" />
-                              <span>in 3 Tagen</span>
-                            </div>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                      <ChevronRight className="h-5 w-5 text-gray-600" />
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <div className={`text-xl font-black tracking-tight ${debtor.balance > 0 ? 'text-white' : 'text-emerald-400'}`}>
+                        {debtor.balance > 0 ? `€${debtor.balance.toFixed(2)}` : '€0.00'}
+                      </div>
                       
                       {debtor.balance > 0 && (
                         <Dialog open={activeDebtor === debtor.id} onOpenChange={(open) => setActiveDebtor(open ? debtor.id : null)}>
                           <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
-                            <Button size="sm" className="h-8 px-3 rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30">
+                            <Button size="sm" className="h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold px-4 border-0 mt-1 backdrop-blur-md">
                               Zahlen
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="max-w-[320px] rounded-xl glass-lg border-white/10" onClick={(e) => e.stopPropagation()}>
+                          <DialogContent className="max-w-[320px] rounded-3xl glass-lg border-white/10 p-6" onClick={(e) => e.stopPropagation()}>
                             <DialogHeader>
-                              <DialogTitle className="text-white">Zahlung erfassen</DialogTitle>
+                              <DialogTitle className="text-white text-xl font-bold text-center">Zahlung erfassen</DialogTitle>
                             </DialogHeader>
-                            <div className="py-4 space-y-4">
-                              <div className="text-center p-4 glass rounded-xl border border-white/5 bg-black/20">
-                                <div className="text-sm text-gray-400 mb-1">{debtor.name}</div>
-                                <div className="text-3xl font-black text-red-400">€{debtor.balance.toFixed(2)}</div>
-                                <div className="text-xs text-gray-500 mt-2">Noch offen</div>
+                            <div className="py-4 space-y-6">
+                              <div className="text-center p-6 glass rounded-3xl border border-white/5 bg-black/20 shadow-inner">
+                                <div className="text-sm font-medium text-gray-400 mb-2">{debtor.name}</div>
+                                <div className="text-5xl font-black text-white tracking-tighter">€{debtor.balance.toFixed(2)}</div>
+                                <div className="text-xs font-bold text-red-400 mt-2 uppercase tracking-widest">Noch offen</div>
                               </div>
                               
                               <div className="space-y-2">
-                                <label className="text-xs font-medium text-gray-300">Teil- oder Vollzahlung (€)</label>
+                                <label className="text-xs font-medium text-gray-400 px-1">Zahlbetrag (€)</label>
                                 <div className="flex gap-2">
                                   <Input 
                                     type="number" 
                                     placeholder={debtor.balance.toFixed(2)}
                                     value={payAmount}
                                     onChange={(e) => setPayAmount(e.target.value)}
-                                    className="glass border-white/20 text-white rounded-xl h-12 text-lg font-bold flex-1"
+                                    className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-2xl font-bold flex-1 text-center focus-visible:ring-emerald-500/50"
                                   />
                                   <Button 
                                     variant="outline" 
-                                    className="h-12 px-4 glass border-white/10 text-gray-300"
+                                    className="h-14 px-5 rounded-2xl glass border-white/10 text-white font-bold hover:bg-white/10"
                                     onClick={() => setPayAmount(debtor.balance.toFixed(2))}
                                   >
                                     Voll
@@ -232,18 +238,23 @@ export default function Debtors() {
                                 </div>
                               </div>
                             </div>
-                            <DialogFooter className="flex-col gap-2 sm:flex-col">
-                              <Button onClick={handlePay} className="w-full h-12 text-lg font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg shadow-emerald-500/20 border-none">
+                            <DialogFooter className="flex-col gap-3 sm:flex-col mt-2">
+                              <Button onClick={handlePay} className="w-full h-14 rounded-2xl text-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.3)] border-none">
                                 Zahlung buchen
                               </Button>
                               <DialogClose asChild>
-                                <Button variant="ghost" className="w-full h-10 text-gray-400">Abbrechen</Button>
+                                <Button variant="ghost" className="w-full h-12 rounded-2xl text-gray-400 font-semibold hover:text-white hover:bg-white/5">Abbrechen</Button>
                               </DialogClose>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
                       )}
                     </div>
+                    
+                    <div className="pl-2 flex items-center">
+                       <ChevronRight className="w-5 h-5 text-white/30" />
+                    </div>
+
                   </div>
                 </CardContent>
               </Card>
@@ -251,13 +262,13 @@ export default function Debtors() {
           })}
 
           {sortedDebtors.length === 0 && (
-            <div className="text-center p-12 text-gray-500 flex flex-col items-center justify-center">
-              <div className="w-16 h-16 rounded-full glass flex items-center justify-center mb-4">
-                <Filter className="w-8 h-8 text-gray-600" />
+            <div className="text-center p-16 glass-lg rounded-3xl border border-white/5 flex flex-col items-center justify-center mt-8">
+              <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-4 shadow-inner">
+                <Filter className="w-10 h-10 text-white/40" />
               </div>
-              <p className="font-medium text-gray-400">Keine Schulden gefunden</p>
-              <p className="text-sm mt-1">
-                {filterStatus !== "alle" ? "Ändere den Filter, um mehr zu sehen." : "Alle Rechnungen sind bezahlt."}
+              <p className="font-bold text-lg text-white mb-2">Keine Einträge</p>
+              <p className="text-sm text-gray-400 font-medium">
+                {filterStatus !== "alle" ? "Ändere den Filter für mehr Ergebnisse." : "Alles ist im grünen Bereich."}
               </p>
             </div>
           )}

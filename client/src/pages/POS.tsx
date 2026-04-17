@@ -3,11 +3,12 @@ import { useStore, Product } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ShoppingCart, Plus, Minus, Search, Trash2, CreditCard, Banknote, FileText } from "lucide-react";
+import { ShoppingCart, Plus, Minus, Search, Trash2, CreditCard, Banknote, FileText, Calculator } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 export default function POS() {
   const { state, dispatch } = useStore();
@@ -19,15 +20,65 @@ export default function POS() {
   // Offen Form State
   const [debtName, setDebtName] = useState("");
   const [debtPhone, setDebtPhone] = useState("");
+
+  // Product Selection Modal State
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [customAmount, setCustomAmount] = useState("");
+  const [inputType, setInputType] = useState<"weight" | "price">("weight");
   
-  const addToCart = (product: Product) => {
-    // Standard amount to add based on unit
-    let amount = 1;
-    if (product.unit === "kg" || product.unit === "l") amount = 0.5; // Default to 500g/ml
-    if (product.unit === "g") amount = 100; // Default to 100g
-    
+  // Manual Item State
+  const [isManualItemOpen, setIsManualItemOpen] = useState(false);
+  const [manualPrice, setManualPrice] = useState("");
+  const [manualName, setManualName] = useState("Diverses");
+  
+  const addToCart = (product: Product, amount: number) => {
     dispatch({ type: "ADD_TO_CART", product, amount });
     navigator.vibrate?.(50);
+  };
+
+  const handleProductClick = (product: Product) => {
+    if (product.unit === "Stk" || !product.unit) {
+      addToCart(product, 1);
+    } else {
+      setSelectedProduct(product);
+      setCustomAmount("");
+      setInputType("weight");
+    }
+  };
+
+  const handleAddCustomAmount = () => {
+    if (!selectedProduct) return;
+    let val = parseFloat(customAmount.replace(",", "."));
+    if (isNaN(val) || val <= 0) return;
+
+    let finalWeight = val;
+    if (inputType === "price") {
+      finalWeight = val / selectedProduct.price;
+    }
+
+    addToCart(selectedProduct, finalWeight);
+    setSelectedProduct(null);
+    setCustomAmount("");
+  };
+
+  const handleAddManualItem = () => {
+    let price = parseFloat(manualPrice.replace(",", "."));
+    if (isNaN(price) || price <= 0) return;
+    
+    const manualProduct: Product = {
+      id: `manual-${Date.now()}`,
+      name: manualName || "Diverses",
+      price: price,
+      unit: "Stk",
+      stock: 999,
+      category: "Sonstiges",
+      color: "bg-gray-500 text-white"
+    };
+    
+    addToCart(manualProduct, 1);
+    setIsManualItemOpen(false);
+    setManualPrice("");
+    setManualName("Diverses");
   };
 
   const removeFromCart = (productId: string) => {
@@ -124,14 +175,23 @@ export default function POS() {
         {/* LEFT COLUMN: Products Area */}
         <div className="flex-1 flex flex-col min-h-0 order-2 lg:order-1 px-4 lg:px-0">
           {/* Top Area: Search */}
-          <div className="mb-4 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
-            <Input 
-              placeholder="Produkte suchen..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-14 glass border-white/10 h-16 text-xl rounded-2xl shadow-xl shadow-black/20 focus-visible:ring-primary/50"
-            />
+          <div className="mb-4 flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
+              <Input 
+                placeholder="Produkte suchen..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-14 glass border-white/10 h-16 text-xl rounded-2xl shadow-xl shadow-black/20 focus-visible:ring-primary/50"
+              />
+            </div>
+            <Button 
+              onClick={() => setIsManualItemOpen(true)}
+              className="h-16 w-16 shrink-0 rounded-2xl glass border-white/10 bg-white/5 hover:bg-white/10 text-white shadow-xl shadow-black/20 flex flex-col gap-1 px-0"
+            >
+              <Calculator className="h-6 w-6 text-primary" />
+              <span className="text-[9px] font-bold uppercase tracking-wider">Manuell</span>
+            </Button>
           </div>
           
           <ScrollArea className="flex-1 pr-2 -mr-2">
@@ -140,7 +200,7 @@ export default function POS() {
                 <Card 
                   key={product.id} 
                   className="glass-lg border-white/5 overflow-hidden cursor-pointer active:scale-[0.98] transition-all duration-200 group hover:bg-white/5 rounded-3xl p-1"
-                  onClick={() => addToCart(product)}
+                  onClick={() => handleProductClick(product)}
                 >
                   <div className={`h-20 rounded-2xl ${product.color} flex flex-col justify-center items-center p-2 text-center bg-opacity-80 backdrop-blur-md shadow-inner border border-white/10`}>
                     <span className="font-bold text-base leading-tight line-clamp-2">{product.name}</span>
@@ -219,7 +279,7 @@ export default function POS() {
                           const newQuantity = item.quantity + (item.product.unit === "g" ? 100 : 0.1);
                           dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
                         } else {
-                          addToCart(item.product);
+                          addToCart(item.product, 1);
                         }
                       }}>
                         <Plus className="h-4 w-4" />
@@ -390,6 +450,138 @@ export default function POS() {
           </div>
         </div>
       </div>
+
+      {/* Product Weight/Price Modal */}
+      <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
+        <DialogContent className="max-w-[340px] rounded-3xl glass-lg border-white/10 p-6 shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-white text-xl font-bold text-center">
+              {selectedProduct?.name}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-6">
+            <div className="flex bg-black/40 p-1 rounded-2xl border border-white/5">
+              <Button 
+                variant="ghost" 
+                className={`flex-1 rounded-xl h-10 text-sm font-bold transition-all ${inputType === "weight" ? "bg-primary text-white shadow-lg" : "text-gray-400 hover:text-white"}`}
+                onClick={() => {
+                  setInputType("weight");
+                  setCustomAmount("");
+                }}
+              >
+                Menge ({selectedProduct?.unit})
+              </Button>
+              <Button 
+                variant="ghost" 
+                className={`flex-1 rounded-xl h-10 text-sm font-bold transition-all ${inputType === "price" ? "bg-primary text-white shadow-lg" : "text-gray-400 hover:text-white"}`}
+                onClick={() => {
+                  setInputType("price");
+                  setCustomAmount("");
+                }}
+              >
+                Preis (€)
+              </Button>
+            </div>
+
+            <div className="flex flex-col items-center justify-center">
+              <div className="relative w-full">
+                <Input
+                  type="number"
+                  placeholder="0"
+                  step="0.01"
+                  value={customAmount}
+                  onChange={(e) => setCustomAmount(e.target.value)}
+                  className="w-full text-center text-4xl font-black h-20 glass border-white/10 rounded-2xl pr-12 focus-visible:ring-primary/50"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleAddCustomAmount();
+                    }
+                  }}
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xl font-bold text-gray-400 pointer-events-none">
+                  {inputType === "weight" ? selectedProduct?.unit : "€"}
+                </span>
+              </div>
+              
+              <div className="mt-4 text-center glass border-white/5 px-4 py-2 rounded-xl text-sm font-bold text-primary shadow-inner w-full">
+                {inputType === "weight" 
+                  ? `= €${((parseFloat(customAmount.replace(",", ".") || "0")) * (selectedProduct?.price || 0)).toFixed(2)}`
+                  : `= ${((parseFloat(customAmount.replace(",", ".") || "0")) / (selectedProduct?.price || 1)).toFixed(3)} ${selectedProduct?.unit}`}
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 text-white shadow-[0_0_20px_rgba(var(--primary),0.3)] border-none"
+              onClick={handleAddCustomAmount}
+              disabled={!customAmount || parseFloat(customAmount.replace(",", ".")) <= 0}
+            >
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Item Modal */}
+      <Dialog open={isManualItemOpen} onOpenChange={setIsManualItemOpen}>
+        <DialogContent className="max-w-[340px] rounded-3xl glass-lg border-white/10 p-6 shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-white text-xl font-bold text-center">
+              Freier Artikel
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Preis (€)</Label>
+              <div className="relative">
+                <Input
+                  type="number"
+                  placeholder="0.00"
+                  step="0.01"
+                  value={manualPrice}
+                  onChange={(e) => setManualPrice(e.target.value)}
+                  className="w-full text-center text-4xl font-black h-20 glass border-white/10 rounded-2xl focus-visible:ring-primary/50"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleAddManualItem();
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Bezeichnung (Optional)</Label>
+              <Input
+                placeholder="Diverses"
+                value={manualName}
+                onChange={(e) => setManualName(e.target.value)}
+                className="w-full h-14 glass border-white/10 rounded-2xl px-4 text-lg focus-visible:ring-primary/50 text-white"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleAddManualItem();
+                  }
+                }}
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 text-white shadow-[0_0_20px_rgba(var(--primary),0.3)] border-none"
+              onClick={handleAddManualItem}
+              disabled={!manualPrice || parseFloat(manualPrice.replace(",", ".")) <= 0}
+            >
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }

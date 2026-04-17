@@ -212,17 +212,18 @@ export default function Products() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Kategorie</label>
-                  <Select value={formData.category} onValueChange={(val) => setFormData(prev => ({ ...prev, category: val }))}>
-                    <SelectTrigger className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus:ring-primary/50">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="glass-lg border-white/10 rounded-2xl">
-                      {CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat} className="rounded-xl focus:bg-white/10">{cat}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Kategorie</label>
+                    <Select value={formData.category} onValueChange={(val) => setFormData(prev => ({ ...prev, category: val }))}>
+                      <SelectTrigger className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus:ring-primary/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="glass-lg border-white/10 rounded-2xl">
+                        {CATEGORIES.map(cat => (
+                          <SelectItem key={cat} value={cat} className="rounded-xl focus:bg-white/10">{cat}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -252,7 +253,6 @@ export default function Products() {
                   </label>
                 </div>
               </div>
-
               <DialogFooter className="flex-col gap-3 sm:flex-col mt-2">
                 <Button onClick={handleSave} className="w-full h-14 rounded-2xl text-lg font-bold bg-primary hover:bg-primary/90 shadow-[0_0_20px_rgba(var(--primary),0.3)] text-white border-none">{editingId ? "Aktualisieren" : "Artikel speichern"}</Button>
                 <DialogClose asChild>

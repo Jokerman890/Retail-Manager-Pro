@@ -44,6 +44,7 @@ export default function Products() {
     category: "Sonstiges",
     color: COLORS[0],
     image: "",
+    unit: "Stk",
   });
 
   const resetForm = () => {
@@ -54,6 +55,7 @@ export default function Products() {
       category: "Sonstiges",
       color: COLORS[0],
       image: "",
+      unit: "Stk",
     });
     setEditingId(null);
   };
@@ -71,6 +73,7 @@ export default function Products() {
       category: product.category,
       color: product.color,
       image: product.image || "",
+      unit: product.unit || "Stk",
     });
     setEditingId(product.id);
     setIsAddOpen(true);
@@ -101,6 +104,7 @@ export default function Products() {
           category: formData.category,
           color: formData.color,
           image: formData.image || undefined,
+          unit: formData.unit,
         },
       });
       toast({ title: "Erfolg", description: "Artikel aktualisiert." });
@@ -114,6 +118,7 @@ export default function Products() {
           category: formData.category,
           color: formData.color,
           image: formData.image || undefined,
+          unit: formData.unit,
         },
       });
       toast({ title: "Erfolg", description: "Artikel hinzugefügt." });
@@ -180,7 +185,24 @@ export default function Products() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Bestand</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Einheit</label>
+                    <Select value={formData.unit} onValueChange={(val) => setFormData(prev => ({ ...prev, unit: val }))}>
+                      <SelectTrigger className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg font-bold focus:ring-primary/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="glass-lg border-white/10 rounded-2xl">
+                        <SelectItem value="Stk" className="rounded-xl focus:bg-white/10">Stück (Stk)</SelectItem>
+                        <SelectItem value="kg" className="rounded-xl focus:bg-white/10">Kilogramm (kg)</SelectItem>
+                        <SelectItem value="g" className="rounded-xl focus:bg-white/10">Gramm (g)</SelectItem>
+                        <SelectItem value="l" className="rounded-xl focus:bg-white/10">Liter (l)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Bestand ({formData.unit})</label>
                     <Input 
                       type="number" 
                       placeholder="0" 
@@ -189,9 +211,7 @@ export default function Products() {
                       className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg font-bold focus-visible:ring-primary/50"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-1.5">
+                  <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Kategorie</label>
                   <Select value={formData.category} onValueChange={(val) => setFormData(prev => ({ ...prev, category: val }))}>
                     <SelectTrigger className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus:ring-primary/50">
@@ -259,8 +279,8 @@ export default function Products() {
                   <div className="font-bold text-lg text-white truncate leading-tight mb-1">{product.name}</div>
                   <div className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">{product.category}</div>
                   <div className="flex gap-2 text-xs">
-                    <span className="glass border-white/5 text-primary px-2.5 py-1 rounded-md font-bold shadow-inner">€{product.price.toFixed(2)}</span>
-                    <span className="glass border-white/5 px-2.5 py-1 rounded-md font-bold text-gray-300 shadow-inner">{product.stock} Stück</span>
+                    <span className="glass border-white/5 text-primary px-2.5 py-1 rounded-md font-bold shadow-inner">€{product.price.toFixed(2)} / {product.unit || "Stk"}</span>
+                    <span className="glass border-white/5 px-2.5 py-1 rounded-md font-bold text-gray-300 shadow-inner">{product.stock} {product.unit || "Stk"}</span>
                   </div>
                 </div>
 

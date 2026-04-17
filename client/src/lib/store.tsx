@@ -8,6 +8,7 @@ export type Product = {
   category: string;
   color: string;
   image?: string;
+  unit?: string; // e.g. "Stk", "kg", "g"
 };
 
 export type CartItem = {
@@ -51,8 +52,9 @@ type State = {
 };
 
 type Action =
-  | { type: "ADD_TO_CART"; product: Product }
-  | { type: "REMOVE_FROM_CART"; productId: string }
+  | { type: "ADD_TO_CART"; product: Product; amount?: number }
+  | { type: "REMOVE_FROM_CART"; productId: string; amount?: number }
+  | { type: "SET_CART_QUANTITY"; productId: string; quantity: number }
   | { type: "CLEAR_CART" }
   | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number }
@@ -67,12 +69,12 @@ type Action =
 
 const initialState: State = {
   products: [
-    { id: "p1", name: "Bio Apfelsaft", price: 2.5, stock: 45, category: "Getränke", color: "bg-emerald-100 text-emerald-700" },
-    { id: "p2", name: "Kaffee Crema", price: 4.99, stock: 12, category: "Lebensmittel", color: "bg-amber-100 text-amber-700" },
-    { id: "p3", name: "Vollkornbrot", price: 3.2, stock: 8, category: "Bäckerei", color: "bg-orange-100 text-orange-700" },
-    { id: "p4", name: "Schokoriegel", price: 1.2, stock: 110, category: "Snacks", color: "bg-red-100 text-red-700" },
-    { id: "p5", name: "Mineralwasser", price: 0.99, stock: 200, category: "Getränke", color: "bg-blue-100 text-blue-700" },
-    { id: "p6", name: "Gouda Käse", price: 2.8, stock: 15, category: "Frische", color: "bg-yellow-100 text-yellow-700" },
+    { id: "p1", name: "Bio Apfelsaft", price: 2.5, stock: 45, category: "Getränke", color: "bg-emerald-100 text-emerald-700", unit: "Stk" },
+    { id: "p2", name: "Kaffee Crema", price: 4.99, stock: 12, category: "Lebensmittel", color: "bg-amber-100 text-amber-700", unit: "Stk" },
+    { id: "p3", name: "Vollkornbrot", price: 3.2, stock: 8, category: "Bäckerei", color: "bg-orange-100 text-orange-700", unit: "Stk" },
+    { id: "p4", name: "Schokoriegel", price: 1.2, stock: 110, category: "Snacks", color: "bg-red-100 text-red-700", unit: "Stk" },
+    { id: "p5", name: "Mineralwasser", price: 0.99, stock: 200, category: "Getränke", color: "bg-blue-100 text-blue-700", unit: "Stk" },
+    { id: "p6", name: "Gouda Käse", price: 12.9, stock: 15, category: "Frische", color: "bg-yellow-100 text-yellow-700", unit: "kg" },
   ],
   cart: [],
   sales: [
@@ -166,26 +168,28 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "ADD_TO_CART": {
       const existing = state.cart.find((item) => item.product.id === action.product.id);
+      const amountToAdd = action.amount !== undefined ? action.amount : 1;
       if (existing) {
         return {
           ...state,
           cart: state.cart.map((item) =>
             item.product.id === action.product.id
-              ? { ...item, quantity: item.quantity + 1 }
+              ? { ...item, quantity: item.quantity + amountToAdd }
               : item
           ),
         };
       }
-      return { ...state, cart: [...state.cart, { product: action.product, quantity: 1 }] };
+      return { ...state, cart: [...state.cart, { product: action.product, quantity: amountToAdd }] };
     }
     case "REMOVE_FROM_CART": {
       const existing = state.cart.find((item) => item.product.id === action.productId);
-      if (existing && existing.quantity > 1) {
+      const amountToRemove = action.amount !== undefined ? action.amount : 1;
+      if (existing && existing.quantity > amountToRemove) {
         return {
           ...state,
           cart: state.cart.map((item) =>
             item.product.id === action.productId
-              ? { ...item, quantity: item.quantity - 1 }
+              ? { ...item, quantity: item.quantity - amountToRemove }
               : item
           ),
         };
@@ -193,6 +197,22 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         cart: state.cart.filter((item) => item.product.id !== action.productId),
+      };
+    }
+    case "SET_CART_QUANTITY": {
+      if (action.quantity <= 0) {
+        return {
+          ...state,
+          cart: state.cart.filter((item) => item.product.id !== action.productId),
+        };
+      }
+      return {
+        ...state,
+        cart: state.cart.map((item) =>
+          item.product.id === action.productId
+            ? { ...item, quantity: action.quantity }
+            : item
+        ),
       };
     }
     case "CLEAR_CART":

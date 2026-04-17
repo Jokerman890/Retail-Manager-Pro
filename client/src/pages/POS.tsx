@@ -21,7 +21,12 @@ export default function POS() {
   const [debtPhone, setDebtPhone] = useState("");
   
   const addToCart = (product: Product) => {
-    dispatch({ type: "ADD_TO_CART", product });
+    // Standard amount to add based on unit
+    let amount = 1;
+    if (product.unit === "kg" || product.unit === "l") amount = 0.5; // Default to 500g/ml
+    if (product.unit === "g") amount = 100; // Default to 100g
+    
+    dispatch({ type: "ADD_TO_CART", product, amount });
     navigator.vibrate?.(50);
   };
 
@@ -174,11 +179,49 @@ export default function POS() {
                     </div>
                     
                     <div className="flex items-center gap-1 glass rounded-xl p-1 shadow-inner border border-white/5">
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => removeFromCart(item.product.id)}>
+                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => {
+                        if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
+                          const newQuantity = Math.max(0, item.quantity - (item.product.unit === "g" ? 100 : 0.1));
+                          if (newQuantity === 0) {
+                            deleteFromCart(item.product.id);
+                          } else {
+                            dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
+                          }
+                        } else {
+                          removeFromCart(item.product.id);
+                        }
+                      }}>
                         <Minus className="h-4 w-4" />
                       </Button>
-                      <span className="w-8 text-center font-black text-base">{item.quantity}</span>
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => addToCart(item.product)}>
+                      
+                      <div className="relative flex items-center">
+                        <input
+                          type="number"
+                          value={item.quantity}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value);
+                            if (!isNaN(val) && val >= 0) {
+                              if (val === 0) {
+                                deleteFromCart(item.product.id);
+                              } else {
+                                dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: val });
+                              }
+                            }
+                          }}
+                          className="w-14 text-center font-black text-base bg-transparent border-none focus:ring-0 text-white p-0 m-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          step={item.product.unit === "Stk" ? "1" : (item.product.unit === "g" ? "10" : "0.01")}
+                        />
+                        <span className="text-[10px] text-gray-400 absolute -right-2 top-1/2 -translate-y-1/2 pointer-events-none">{item.product.unit}</span>
+                      </div>
+                      
+                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white/10 text-white" onClick={() => {
+                        if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
+                          const newQuantity = item.quantity + (item.product.unit === "g" ? 100 : 0.1);
+                          dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
+                        } else {
+                          addToCart(item.product);
+                        }
+                      }}>
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>

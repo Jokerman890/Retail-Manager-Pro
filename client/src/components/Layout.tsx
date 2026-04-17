@@ -21,8 +21,8 @@ export function Layout({ children, title }: { children: ReactNode; title: string
   return (
     <div className="flex flex-col h-[100dvh] bg-background overflow-hidden w-full mx-auto relative">
       {/* Top Bar - Glass */}
-      <header className="safe-area-pt z-10 flex-shrink-0 pt-4 px-4 pb-2 max-w-6xl mx-auto w-full">
-        <h1 className="text-3xl font-black tracking-tight text-white">{title}</h1>
+      <header className="safe-area-pt z-10 flex-shrink-0 pt-safe px-4 pb-2 max-w-6xl mx-auto w-full">
+        <h1 className="text-3xl font-black tracking-tight text-white mt-2">{title}</h1>
       </header>
 
       {/* Main Content Area */}

@@ -34,7 +34,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         <TooltipProvider>
-          <div className="bg-zinc-100 min-h-screen flex items-center justify-center">
+          <div className="bg-[#090a0f] min-h-[100dvh] flex items-center justify-center">
             <Toaster />
             <Router />
           </div>

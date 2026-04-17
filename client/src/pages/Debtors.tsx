@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { ChevronRight, Wallet, Trash2, Calendar, Filter, Phone } from "lucide-react";
+import { ChevronRight, Wallet, Trash2, Calendar, Filter, Phone, Plus } from "lucide-react";
 
 export default function Debtors() {
   const { state, dispatch } = useStore();

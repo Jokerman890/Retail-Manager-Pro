@@ -146,8 +146,8 @@ export default function POS() {
                     <span className="font-bold text-base leading-tight line-clamp-2">{product.name}</span>
                   </div>
                   <CardContent className="p-3 flex justify-between items-center text-sm">
-                    <span className="font-black text-white text-lg">€{product.price.toFixed(2)}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-white/5 px-2 py-1 rounded-md">{product.stock} Stk</span>
+                    <span className="font-black text-white text-lg">€{product.price.toFixed(2)}{product.unit !== "Stk" ? <span className="text-xs text-gray-400 font-normal ml-1">/ {product.unit}</span> : ""}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-white/5 px-2 py-1 rounded-md">{product.stock} {product.unit || "Stk"}</span>
                   </CardContent>
                 </Card>
               ))}

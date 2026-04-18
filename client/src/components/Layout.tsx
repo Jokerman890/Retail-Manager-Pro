@@ -39,8 +39,7 @@ export function Layout({ children, title }: { children: ReactNode; title: string
               const isActive = location === item.href;
               
               return (
-                <Link key={item.href} href={item.href}>
-                  <a className={`flex flex-col items-center justify-center w-full h-full relative transition-all duration-300 ${isActive ? "text-white" : "text-gray-500 hover:text-gray-300"}`}>
+                <Link key={item.href} href={item.href} className={`flex flex-col items-center justify-center w-full h-full relative transition-all duration-300 ${isActive ? "text-white" : "text-gray-500 hover:text-gray-300"}`}>
                     <div className="relative flex flex-col items-center gap-1">
                       <Icon className={`h-6 w-6 transition-all duration-300 ${isActive ? "scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" : ""}`} strokeWidth={isActive ? 2.5 : 2} />
                       {item.badge && (
@@ -52,7 +51,6 @@ export function Layout({ children, title }: { children: ReactNode; title: string
                     {isActive && (
                       <div className="absolute -bottom-2 w-1 h-1 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
                     )}
-                  </a>
                 </Link>
               );
             })}

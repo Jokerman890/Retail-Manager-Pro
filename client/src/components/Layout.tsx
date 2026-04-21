@@ -11,6 +11,7 @@ export function Layout({ children, title }: { children: ReactNode; title: string
 
   const navItems = [
     { href: "/", icon: Home, label: "Home" },
+    { href: "/shop", icon: Store, label: "Shop" },
     { href: "/pos", icon: ShoppingCart, label: "Kasse", badge: cartItemsCount > 0 ? cartItemsCount : undefined },
     { href: "/inventory", icon: Package, label: "Lager" },
     { href: "/debtors", icon: Users, label: "Kunden" },

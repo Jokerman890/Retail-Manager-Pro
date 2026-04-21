@@ -13,11 +13,13 @@ import Debtors from "@/pages/Debtors";
 import DebtorDetail from "@/pages/DebtorDetail";
 import Products from "@/pages/Products";
 import Settings from "@/pages/Settings";
+import Shop from "@/pages/Shop";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard}/>
+      <Route path="/shop" component={Shop}/>
       <Route path="/pos" component={POS}/>
       <Route path="/inventory" component={Inventory}/>
       <Route path="/debtors" component={Debtors}/>

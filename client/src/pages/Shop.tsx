@@ -101,38 +101,31 @@ export default function Shop() {
         
         {/* Products Grid */}
         <div className="flex-1 overflow-y-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-8">
             {filteredProducts.map((product) => (
               <Card 
                 key={product.id} 
-                className="glass-lg border-white/5 overflow-hidden group hover:bg-white/5 transition-all duration-300 rounded-[24px] flex flex-col h-full"
+                className="glass-lg border-white/5 overflow-hidden group hover:bg-white/5 transition-all duration-300 rounded-[16px] flex flex-col h-full cursor-pointer active:scale-95"
+                onClick={() => addToCart(product)}
               >
-                <div className={`h-40 ${product.color} flex flex-col justify-center items-center p-6 text-center bg-opacity-80 backdrop-blur-md relative overflow-hidden`}>
+                <div className={`h-24 ${product.color} flex flex-col justify-center items-center p-3 text-center bg-opacity-80 backdrop-blur-md relative overflow-hidden`}>
                   <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50"></div>
-                  <span className="font-black text-2xl leading-tight line-clamp-3 relative z-10 text-shadow-sm text-white drop-shadow-md">
+                  <span className="font-bold text-sm leading-tight line-clamp-2 relative z-10 text-shadow-sm text-white drop-shadow-md">
                     {product.name}
                   </span>
                 </div>
-                <CardContent className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">
+                <CardContent className="p-3 flex-1 flex flex-col justify-between gap-2">
+                  <div className="text-center">
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 truncate">
                       {product.category}
                     </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-black text-white text-3xl">€{product.price.toFixed(2)}</span>
-                      <span className="text-sm font-medium text-gray-500">
+                    <div className="flex flex-col items-center">
+                      <span className="font-black text-white text-lg">€{product.price.toFixed(2)}</span>
+                      <span className="text-[10px] font-medium text-gray-500">
                         {product.unit !== "Stk" ? `pro ${product.unit}` : "Stk."}
                       </span>
                     </div>
                   </div>
-                  
-                  <Button 
-                    onClick={() => addToCart(product)}
-                    className="w-full mt-auto h-12 rounded-xl font-bold bg-white/10 hover:bg-primary hover:text-white text-gray-200 transition-colors border-none"
-                  >
-                    <Plus className="w-5 h-5 mr-2" />
-                    In den Warenkorb
-                  </Button>
                 </CardContent>
               </Card>
             ))}

@@ -332,8 +332,7 @@ export default function POS() {
                               className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
                               onClick={() => {
                               if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
-                                const decrementAmount = item.product.unit === "g" ? 10 : 0.1;
-                                const newQuantity = Math.max(0, item.quantity - decrementAmount);
+                                const newQuantity = Math.max(0, item.quantity - 0.1);
                                 if (newQuantity <= 0) {
                                   deleteFromCart(item.product.id);
                                 } else {
@@ -352,14 +351,14 @@ export default function POS() {
                               animate={{ scale: 1, color: "white" }}
                               className="w-12 text-center font-black text-sm"
                             >
-                              {item.product.unit === "Stk" ? item.quantity : (item.product.unit === "g" ? item.quantity : item.quantity.toFixed(1))}
+                              {item.product.unit === "Stk" ? item.quantity : item.quantity.toFixed(1)}
                             </motion.div>
                             
                             <motion.button 
                               whileTap={{ scale: 0.8 }}
                               className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
                               onClick={() => {
-                                const incrementAmount = item.product.unit === "Stk" ? 1 : (item.product.unit === "g" ? 10 : 0.1);
+                                const incrementAmount = item.product.unit === "Stk" ? 1 : 0.1;
                                 addToCart(item.product, incrementAmount);
                               }}>
                               <Plus className="h-4 w-4" />
@@ -436,8 +435,8 @@ export default function POS() {
             </div>
 
             {inputType === "weight" && (
-              <div className="grid grid-cols-5 gap-2">
-                {[10, 50, 100, 250, 500].map(amount => (
+              <div className="grid grid-cols-4 gap-2">
+                {[0.1, 0.2, 0.5, 1.0].map(amount => (
                   <Button
                     key={amount}
                     variant="outline"

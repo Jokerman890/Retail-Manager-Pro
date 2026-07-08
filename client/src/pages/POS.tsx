@@ -351,20 +351,13 @@ export default function POS() {
                               animate={{ scale: 1, color: "white" }}
                               className="w-12 text-center font-black text-sm"
                             >
-                              {item.quantity}
+                              {item.product.unit === "Stk" ? item.quantity : item.quantity.toFixed(1)}
                             </motion.div>
                             
                             <motion.button 
                               whileTap={{ scale: 0.8 }}
                               className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
-                              onClick={() => {
-                              if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
-                                const newQuantity = item.quantity + (item.product.unit === "g" ? 100 : 0.1);
-                                dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
-                              } else {
-                                addToCart(item.product, 1);
-                              }
-                            }}>
+                              onClick={() => addToCart(item.product, item.product.unit === "Stk" ? 1 : (item.product.unit === "g" ? 100 : 0.1))}>
                               <Plus className="h-4 w-4" />
                             </motion.button>
                           </div>
@@ -437,6 +430,30 @@ export default function POS() {
                 Preis (€)
               </Button>
             </div>
+
+            {inputType === "weight" && (
+              <div className="grid grid-cols-5 gap-2">
+                {[0.1, 0.2, 0.5, 1, 3].map(amount => (
+                  <Button
+                    key={amount}
+                    variant="outline"
+                    className="h-14 text-lg font-bold rounded-2xl glass border-white/10 hover:bg-white/10 text-white transition-all active:scale-95"
+                    onClick={() => {
+                      if (!selectedProduct) return;
+                      addToCart(selectedProduct, amount);
+                      setSelectedProduct(null);
+                      setCustomAmount("");
+                      toast({
+                        title: "Zum Warenkorb hinzugefügt",
+                        description: `${amount}${selectedProduct.unit} ${selectedProduct.name}`,
+                      });
+                    }}
+                  >
+                    {amount}
+                  </Button>
+                ))}
+              </div>
+            )}
 
             <div className="space-y-3">
               <div className="relative">

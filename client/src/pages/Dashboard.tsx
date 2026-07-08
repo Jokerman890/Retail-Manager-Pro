@@ -1,9 +1,12 @@
 import { Layout } from "@/components/Layout";
 import { useStore } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Users, Package, Wallet, CalendarClock, AlertCircle, ShoppingBag, ArrowRight } from "lucide-react";
+import { TrendingUp, Users, Package, Wallet, History, ShoppingCart, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { format, subDays, startOfDay, isSameDay } from "date-fns";
+import { de } from "date-fns/locale";
 
 export default function Dashboard() {
   const { state } = useStore();
@@ -16,6 +19,18 @@ export default function Dashboard() {
   
   const totalDebt = state.debtors.reduce((sum, debtor) => sum + debtor.balance, 0);
   const lowStockItems = state.products.filter(p => p.stock < 10).length;
+
+  // Generate chart data for the last 7 days
+  const chartData = Array.from({ length: 7 }).map((_, i) => {
+    const d = subDays(new Date(), 6 - i);
+    const daySales = activeSales.filter(sale => isSameDay(new Date(sale.date), d));
+    const revenue = daySales.reduce((sum, sale) => sum + sale.total, 0);
+    return {
+      name: format(d, "EEE", { locale: de }),
+      revenue,
+      date: format(d, "dd.MM")
+    };
+  });
 
   return (
     <Layout title="Übersicht">
@@ -83,12 +98,66 @@ export default function Dashboard() {
           </motion.div>
         </div>
 
+        {/* Chart Section */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, type: "spring" }}
+        >
+          <Card className="glass border-white/5 rounded-3xl p-4 cursor-pointer hover:bg-white/5 transition-colors overflow-hidden">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">Umsatz der letzten 7 Tage</span>
+            </div>
+            <div className="h-[180px] w-full -ml-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: '#6b7280', fontSize: 12, fontWeight: 'bold' }} 
+                    dy={10}
+                  />
+                  <Tooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="glass-lg bg-black/60 border border-white/10 rounded-2xl p-3 shadow-2xl">
+                            <p className="text-xs text-gray-400 font-bold uppercase mb-1">{payload[0].payload.date}</p>
+                            <p className="text-xl font-black text-white">€{Number(payload[0].value).toFixed(2)}</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="revenue" 
+                    stroke="var(--primary)" 
+                    strokeWidth={4}
+                    fillOpacity={1} 
+                    fill="url(#colorRevenue)" 
+                    animationDuration={1500}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </motion.div>
+
         {/* Secondary Stats */}
         <div className="grid grid-cols-2 gap-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
+            transition={{ delay: 0.25, type: "spring" }}
             whileTap={{ scale: 0.95 }}
           >
             <Card className="glass border-white/5 rounded-3xl p-4 cursor-pointer hover:bg-white/5 transition-colors h-full" onClick={() => setLocation("/inventory")}>

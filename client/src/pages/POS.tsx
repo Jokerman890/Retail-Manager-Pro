@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
+import { motion, AnimatePresence } from "framer-motion";
+
 export default function POS() {
   const { state, dispatch } = useStore();
   const { toast } = useToast();
@@ -226,28 +228,47 @@ export default function POS() {
           
           {/* Products Grid */}
           <ScrollArea className="flex-1 px-4 lg:px-0 pr-4 -mr-4">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-8 animate-stagger">
+            <motion.div 
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-8"
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: { opacity: 0 },
+                show: {
+                  opacity: 1,
+                  transition: { staggerChildren: 0.05 }
+                }
+              }}
+            >
               {filteredProducts.map((product) => (
-                <Card 
-                  key={product.id} 
-                  className="glass-lg border-white/5 overflow-hidden cursor-pointer active:scale-[0.96] transition-all duration-300 group hover:bg-white/10 rounded-[32px] p-1.5 shadow-xl hover:shadow-2xl hover:shadow-primary/10"
-                  onClick={() => handleProductClick(product)}
+                <motion.div
+                  key={product.id}
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.8, y: 20 },
+                    show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 400, damping: 25 } }
+                  }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  <div className={`h-28 rounded-[24px] ${product.color} flex flex-col justify-center items-center p-4 text-center bg-opacity-80 backdrop-blur-md shadow-inner border border-white/10 relative overflow-hidden`}>
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50"></div>
-                    <span className="font-bold text-lg leading-tight line-clamp-3 relative z-10 text-shadow-sm">{product.name}</span>
-                  </div>
-                  <CardContent className="p-4 pt-3 flex flex-col gap-1">
-                    <div className="flex justify-between items-baseline">
-                      <span className="font-black text-white text-xl">€{product.price.toFixed(2)}</span>
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500 bg-white/5 px-2 py-1 rounded-lg">
-                        {product.unit !== "Stk" ? `pro ${product.unit}` : "Stk"}
-                      </span>
+                  <Card 
+                    className="glass-lg border-white/5 overflow-hidden cursor-pointer transition-all duration-300 group hover:bg-white/10 rounded-[32px] p-1.5 shadow-xl hover:shadow-2xl hover:shadow-primary/10 h-full"
+                    onClick={() => handleProductClick(product)}
+                  >
+                    <div className={`h-28 rounded-[24px] ${product.color} flex flex-col justify-center items-center p-4 text-center bg-opacity-80 backdrop-blur-md shadow-inner border border-white/10 relative overflow-hidden`}>
+                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50"></div>
+                      <span className="font-bold text-lg leading-tight line-clamp-3 relative z-10 text-shadow-sm">{product.name}</span>
                     </div>
-                  </CardContent>
-                </Card>
+                    <CardContent className="p-4 pt-3 flex flex-col gap-1">
+                      <div className="flex justify-between items-baseline">
+                        <span className="font-black text-white text-xl">€{product.price.toFixed(2)}</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-gray-500 bg-white/5 px-2 py-1 rounded-lg">
+                          {product.unit !== "Stk" ? `pro ${product.unit}` : "Stk"}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </ScrollArea>
         </div>
 
@@ -267,65 +288,90 @@ export default function POS() {
             </div>
 
             {/* Cart Items */}
-            <ScrollArea className="flex-1 p-4">
+            <ScrollArea className="flex-1 p-4 overflow-hidden relative">
               {state.cart.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-gray-500 opacity-60 min-h-[300px]">
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="h-full flex flex-col items-center justify-center text-gray-500 opacity-60 min-h-[300px]"
+                >
                   <div className="w-24 h-24 rounded-full glass border-white/10 flex items-center justify-center mb-6 shadow-inner">
                     <ShoppingCart className="w-12 h-12 text-white/40" />
                   </div>
                   <p className="font-black text-2xl text-white mb-2">Warenkorb leer</p>
                   <p className="text-base font-medium">Tippe auf Artikel zum Hinzufügen</p>
-                </div>
+                </motion.div>
               ) : (
                 <div className="space-y-3">
-                  {state.cart.map((item) => (
-                    <div key={item.product.id} className="glass border-white/5 flex items-center p-3 pl-4 rounded-3xl gap-4 shadow-lg relative overflow-hidden group hover:bg-white/5 transition-colors">
-                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary/50 rounded-l-3xl" />
-                      
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-lg text-white truncate leading-tight mb-1">{item.product.name}</div>
-                        <div className="text-sm font-medium text-gray-400">€{item.product.price.toFixed(2)}</div>
-                      </div>
-                      
-                      <div className="flex flex-col items-end gap-2">
-                        <div className="font-black text-xl text-white">
-                          €{(item.product.price * item.quantity).toFixed(2)}
+                  <AnimatePresence initial={false}>
+                    {state.cart.map((item) => (
+                      <motion.div 
+                        key={item.product.id} 
+                        layout
+                        initial={{ opacity: 0, x: 20, scale: 0.95 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: -20, scale: 0.95, transition: { duration: 0.2 } }}
+                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                        className="glass border-white/5 flex items-center p-3 pl-4 rounded-3xl gap-4 shadow-lg relative overflow-hidden group hover:bg-white/5 transition-colors"
+                      >
+                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary/50 rounded-l-3xl" />
+                        
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-lg text-white truncate leading-tight mb-1">{item.product.name}</div>
+                          <div className="text-sm font-medium text-gray-400">€{item.product.price.toFixed(2)}</div>
                         </div>
                         
-                        <div className="flex items-center gap-1 glass-sm rounded-2xl p-1 shadow-inner border border-white/5">
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-xl hover:bg-white/10 text-white" onClick={() => {
-                            if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
-                              const newQuantity = Math.max(0, item.quantity - (item.product.unit === "g" ? 100 : 0.1));
-                              if (newQuantity === 0) {
-                                deleteFromCart(item.product.id);
-                              } else {
-                                dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
-                              }
-                            } else {
-                              removeFromCart(item.product.id);
-                            }
-                          }}>
-                            <Minus className="h-4 w-4" />
-                          </Button>
-                          
-                          <div className="w-12 text-center font-black text-sm text-white">
-                            {item.quantity}
+                        <div className="flex flex-col items-end gap-2">
+                          <div className="font-black text-xl text-white">
+                            €{(item.product.price * item.quantity).toFixed(2)}
                           </div>
                           
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-xl hover:bg-white/10 text-white" onClick={() => {
-                            if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
-                              const newQuantity = item.quantity + (item.product.unit === "g" ? 100 : 0.1);
-                              dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
-                            } else {
-                              addToCart(item.product, 1);
-                            }
-                          }}>
-                            <Plus className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center gap-1 glass-sm rounded-2xl p-1 shadow-inner border border-white/5">
+                            <motion.button 
+                              whileTap={{ scale: 0.8 }}
+                              className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
+                              onClick={() => {
+                              if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
+                                const newQuantity = Math.max(0, item.quantity - (item.product.unit === "g" ? 100 : 0.1));
+                                if (newQuantity === 0) {
+                                  deleteFromCart(item.product.id);
+                                } else {
+                                  dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
+                                }
+                              } else {
+                                removeFromCart(item.product.id);
+                              }
+                            }}>
+                              <Minus className="h-4 w-4" />
+                            </motion.button>
+                            
+                            <motion.div 
+                              key={item.quantity}
+                              initial={{ scale: 1.5, color: "var(--primary)" }}
+                              animate={{ scale: 1, color: "white" }}
+                              className="w-12 text-center font-black text-sm"
+                            >
+                              {item.quantity}
+                            </motion.div>
+                            
+                            <motion.button 
+                              whileTap={{ scale: 0.8 }}
+                              className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
+                              onClick={() => {
+                              if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
+                                const newQuantity = item.quantity + (item.product.unit === "g" ? 100 : 0.1);
+                                dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
+                              } else {
+                                addToCart(item.product, 1);
+                              }
+                            }}>
+                              <Plus className="h-4 w-4" />
+                            </motion.button>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  ))}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </div>
               )}
             </ScrollArea>

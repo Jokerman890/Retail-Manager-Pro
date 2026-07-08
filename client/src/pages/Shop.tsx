@@ -7,6 +7,7 @@ import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Shop() {
   const { state, dispatch } = useStore();
@@ -101,45 +102,63 @@ export default function Shop() {
         
         {/* Products Grid */}
         <div className="flex-1 overflow-y-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-8">
-            {filteredProducts.map((product) => (
-              <Card 
-                key={product.id} 
-                className="glass-lg border-white/5 overflow-hidden group hover:bg-white/5 transition-all duration-300 rounded-[16px] flex flex-col h-full cursor-pointer active:scale-95"
-                onClick={() => addToCart(product)}
-              >
-                <div className={`h-24 ${product.color} flex flex-col justify-center items-center p-3 text-center bg-opacity-80 backdrop-blur-md relative overflow-hidden`}>
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50"></div>
-                  <span className="font-bold text-sm leading-tight line-clamp-2 relative z-10 text-shadow-sm text-white drop-shadow-md">
-                    {product.name}
-                  </span>
-                </div>
-                <CardContent className="p-3 flex-1 flex flex-col justify-between gap-2">
-                  <div className="text-center">
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 truncate">
-                      {product.category}
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <span className="font-black text-white text-lg">€{product.price.toFixed(2)}</span>
-                      <span className="text-[10px] font-medium text-gray-500">
-                        {product.unit !== "Stk" ? `pro ${product.unit}` : "Stk."}
+          <motion.div 
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-8"
+            layout
+          >
+            <AnimatePresence>
+              {filteredProducts.map((product) => (
+                <motion.div
+                  key={product.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.8, filter: "blur(5px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, scale: 0.8, filter: "blur(5px)" }}
+                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Card 
+                    className="glass-lg border-white/5 overflow-hidden group hover:bg-white/5 transition-all duration-300 rounded-[16px] flex flex-col h-full cursor-pointer"
+                    onClick={() => addToCart(product)}
+                  >
+                    <div className={`h-24 ${product.color} flex flex-col justify-center items-center p-3 text-center bg-opacity-80 backdrop-blur-md relative overflow-hidden`}>
+                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50"></div>
+                      <span className="font-bold text-sm leading-tight line-clamp-2 relative z-10 text-shadow-sm text-white drop-shadow-md">
+                        {product.name}
                       </span>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    <CardContent className="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div className="text-center">
+                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 truncate">
+                          {product.category}
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <span className="font-black text-white text-lg">€{product.price.toFixed(2)}</span>
+                          <span className="text-[10px] font-medium text-gray-500">
+                            {product.unit !== "Stk" ? `pro ${product.unit}` : "Stk."}
+                          </span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
             
             {filteredProducts.length === 0 && (
-              <div className="col-span-full py-20 text-center">
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="col-span-full py-20 text-center"
+              >
                 <div className="w-24 h-24 rounded-full glass border-white/10 flex items-center justify-center mx-auto mb-6">
                   <Search className="w-10 h-10 text-gray-500" />
                 </div>
                 <h3 className="text-2xl font-black text-white mb-2">Keine Artikel gefunden</h3>
                 <p className="text-gray-400 text-lg">Versuche einen anderen Suchbegriff oder eine andere Kategorie.</p>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </motion.div>
         </div>
         
       </div>

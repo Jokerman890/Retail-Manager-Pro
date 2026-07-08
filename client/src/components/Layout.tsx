@@ -5,6 +5,8 @@ import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { LockScreen } from "./LockScreen";
 
+import { motion } from "framer-motion";
+
 export function Layout({ children, title }: { children: ReactNode; title: string }) {
   const [location] = useLocation();
   const { state, dispatch } = useStore();
@@ -38,28 +40,43 @@ export function Layout({ children, title }: { children: ReactNode; title: string
         
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm lg:hidden flex flex-col">
+          <motion.div 
+            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
+            animate={{ opacity: 1, backdropFilter: "blur(12px)" }}
+            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+            className="fixed inset-0 z-[60] bg-black/60 lg:hidden flex flex-col"
+          >
             <div className="flex justify-between items-center p-4 border-b border-white/10">
               <span className="text-xl font-black text-white">Rechner Pro</span>
               <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)} className="text-white">
                 <X className="w-8 h-8" />
               </Button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-2">
-              {sidebarItems.map((item) => {
+            <motion.div 
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.1, type: "spring", stiffness: 400, damping: 30 }}
+              className="flex-1 overflow-y-auto p-4 space-y-2"
+            >
+              {sidebarItems.map((item, i) => {
                 const Icon = item.icon;
                 const isActive = location === item.href;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => { setIsMobileMenuOpen(false); item.action?.(); }}>
-                    <div className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${isActive ? "bg-primary/20 text-primary border border-primary/30" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
+                    <motion.div 
+                      initial={{ x: -20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: 0.1 + (i * 0.05) }}
+                      className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${isActive ? "bg-primary/20 text-primary border border-primary/30" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}
+                    >
                       <Icon className="w-6 h-6" />
                       <span className="font-bold text-lg">{item.label}</span>
-                    </div>
+                    </motion.div>
                   </Link>
                 );
               })}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
 
         {/* Sidebar (Desktop) */}
@@ -116,16 +133,27 @@ export function Layout({ children, title }: { children: ReactNode; title: string
                   
                   return (
                     <Link key={item.href} href={item.href} onClick={item.action} className={`flex flex-col items-center justify-center w-full h-full relative transition-all duration-300 ${isActive ? "text-white" : "text-gray-500 hover:text-gray-300"}`}>
-                        <div className="relative flex flex-col items-center gap-1">
-                          <Icon className={`h-6 w-6 transition-all duration-300 ${isActive ? "scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" : ""}`} strokeWidth={isActive ? 2.5 : 2} />
+                        <motion.div 
+                          className="relative flex flex-col items-center gap-1"
+                          whileTap={{ scale: 0.9 }}
+                          animate={isActive ? { y: -2 } : { y: 0 }}
+                        >
+                          <Icon className={`h-6 w-6 transition-all duration-300 ${isActive ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" : ""}`} strokeWidth={isActive ? 2.5 : 2} />
                           {item.badge && (
-                            <span className="absolute -top-1.5 -right-2 bg-destructive text-white text-[10px] font-bold h-[18px] min-w-[18px] px-1 flex items-center justify-center rounded-full shadow-sm shadow-destructive/50 border border-white/20">
+                            <motion.span 
+                              initial={{ scale: 0 }} 
+                              animate={{ scale: 1 }} 
+                              className="absolute -top-1.5 -right-2 bg-destructive text-white text-[10px] font-bold h-[18px] min-w-[18px] px-1 flex items-center justify-center rounded-full shadow-sm shadow-destructive/50 border border-white/20"
+                            >
                               {item.badge}
-                            </span>
+                            </motion.span>
                           )}
-                        </div>
+                        </motion.div>
                         {isActive && (
-                          <div className="absolute -bottom-2 w-1 h-1 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                          <motion.div 
+                            layoutId="activeTab"
+                            className="absolute -bottom-2 w-1 h-1 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" 
+                          />
                         )}
                     </Link>
                   );

@@ -2,128 +2,136 @@ import { Layout } from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Bell, Lock, Palette, Download, Shield, Eye, Smartphone, Zap } from "lucide-react";
+import { Lock, Save, Trash2, Database } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useStore } from "@/lib/store";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useState, useEffect } from "react";
 
 export default function Settings() {
   const { toast } = useToast();
+  const { state, dispatch } = useStore();
+  
+  const [pin, setPin] = useState(state.settings.pin);
+  const [isPinEnabled, setIsPinEnabled] = useState(state.settings.isPinEnabled);
+  const [autoLockMinutes, setAutoLockMinutes] = useState(state.settings.autoLockMinutes.toString());
+
+  useEffect(() => {
+    setPin(state.settings.pin);
+    setIsPinEnabled(state.settings.isPinEnabled);
+    setAutoLockMinutes(state.settings.autoLockMinutes.toString());
+  }, [state.settings]);
 
   const handleSave = () => {
-    toast({ title: "Gespeichert", description: "Einstellungen wurden aktualisiert." });
+    if (isPinEnabled && pin.length !== 4) {
+      toast({ title: "Fehler", description: "Die PIN muss genau 4 Ziffern lang sein.", variant: "destructive" });
+      return;
+    }
+    
+    dispatch({ 
+      type: "UPDATE_SETTINGS", 
+      settings: { 
+        pin, 
+        isPinEnabled, 
+        autoLockMinutes: parseInt(autoLockMinutes) || 5 
+      } 
+    });
+    toast({ title: "Gespeichert", description: "Sicherheitseinstellungen wurden aktualisiert." });
+  };
+
+  const handleClearData = () => {
+    if (confirm("WARNUNG: Möchten Sie wirklich ALLE Daten (Verkäufe, Produkte, Kunden) unwiderruflich löschen?")) {
+      if (confirm("Sind Sie sich absolut sicher? Diese Aktion kann nicht rückgängig gemacht werden!")) {
+        localStorage.removeItem("rechner_pro_state_v1");
+        window.location.reload();
+      }
+    }
   };
 
   return (
     <Layout title="Einstellungen">
-      <div className="p-4 space-y-6 animate-fadeInUp pb-32 max-w-2xl mx-auto">
+      <div className="p-4 space-y-6 max-w-2xl mx-auto pb-32">
         
         {/* Security & Access */}
         <div className="space-y-3">
           <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2">Sicherheit & Zugriff</h3>
           <Card className="glass-lg border-white/5 overflow-hidden rounded-3xl p-1">
             <CardContent className="p-0">
-              <div className="flex items-center justify-between p-4 border-b border-white/5 hover:bg-white/5 transition-colors">
+              <div className="flex items-center justify-between p-4 border-b border-white/5">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-500/20 flex items-center justify-center shadow-inner">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-500/20 flex items-center justify-center">
                     <Lock className="w-5 h-5 text-blue-400" />
                   </div>
                   <div>
-                    <div className="text-base font-bold text-white mb-0.5">App mit PIN sperren</div>
-                    <div className="text-xs font-medium text-gray-400">PIN beim Öffnen abfragen</div>
+                    <div className="text-base font-bold text-white mb-0.5">PIN-Schutz</div>
+                    <div className="text-xs font-medium text-gray-400">Business-Bereich sperren</div>
                   </div>
                 </div>
-                <Switch className="data-[state=checked]:bg-primary" />
+                <Switch checked={isPinEnabled} onCheckedChange={setIsPinEnabled} />
               </div>
-              <div className="flex items-center justify-between p-4 border-b border-white/5 hover:bg-white/5 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-500/20 flex items-center justify-center shadow-inner">
-                    <Smartphone className="w-5 h-5 text-purple-400" />
+
+              {isPinEnabled && (
+                <div className="p-4 space-y-4 bg-white/5">
+                  <div className="space-y-2">
+                    <Label className="text-gray-400">4-stellige PIN</Label>
+                    <Input 
+                      type="password" 
+                      maxLength={4} 
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value.replace(/[^0-9]/g, ''))}
+                      className="glass bg-black/50 text-xl font-black tracking-widest text-center"
+                    />
                   </div>
-                  <div>
-                    <div className="text-base font-bold text-white mb-0.5">Face ID / Touch ID</div>
-                    <div className="text-xs font-medium text-gray-400">Biometrischer Login</div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-400">Auto-Lock nach Inaktivität (Minuten)</Label>
+                    <Input 
+                      type="number" 
+                      min={1}
+                      max={60}
+                      value={autoLockMinutes}
+                      onChange={(e) => setAutoLockMinutes(e.target.value)}
+                      className="glass bg-black/50"
+                    />
                   </div>
                 </div>
-                <Switch defaultChecked className="data-[state=checked]:bg-primary" />
-              </div>
-              <div className="flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-slate-500/20 flex items-center justify-center shadow-inner">
-                    <Shield className="w-5 h-5 text-slate-400" />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-white mb-0.5">Privacy-Modus</div>
-                    <div className="text-xs font-medium text-gray-400">Beträge im Dashboard verbergen</div>
-                  </div>
-                </div>
-                <Switch className="data-[state=checked]:bg-primary" />
-              </div>
+              )}
             </CardContent>
           </Card>
+          
+          <Button 
+            className="w-full h-14 rounded-xl text-white font-bold bg-primary hover:bg-primary/90"
+            onClick={handleSave}
+          >
+            <Save className="w-5 h-5 mr-2" />
+            Einstellungen speichern
+          </Button>
         </div>
 
-        {/* Appearance & Behavior */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2">Darstellung</h3>
-          <Card className="glass-lg border-white/5 overflow-hidden rounded-3xl p-1">
-            <CardContent className="p-0">
-              <div className="flex items-center justify-between p-4 border-b border-white/5 hover:bg-white/5 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-zinc-500/20 flex items-center justify-center shadow-inner">
-                    <Palette className="w-5 h-5 text-zinc-400" />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-white mb-0.5">Dark Mode</div>
-                    <div className="text-xs font-medium text-gray-400">Standard für dieses Design</div>
-                  </div>
+        {/* Data Management */}
+        <div className="space-y-3 pt-6">
+          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 text-red-400">Gefahrenzone</h3>
+          <Card className="glass-lg border-red-500/20 overflow-hidden rounded-3xl p-1 bg-red-950/10">
+            <CardContent className="p-4 flex flex-col gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-2xl bg-red-500/20 flex items-center justify-center">
+                  <Database className="w-5 h-5 text-red-400" />
                 </div>
-                <Switch defaultChecked disabled className="opacity-50" />
-              </div>
-              <div className="flex items-center justify-between p-4 border-b border-white/5 hover:bg-white/5 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center shadow-inner">
-                    <Zap className="w-5 h-5 text-amber-400" />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-white mb-0.5">Animationen reduzieren</div>
-                    <div className="text-xs font-medium text-gray-400">Für ältere Geräte optimieren</div>
-                  </div>
+                <div>
+                  <div className="text-base font-bold text-white mb-0.5">Daten zurücksetzen</div>
+                  <div className="text-xs font-medium text-gray-400">Löscht alle gespeicherten Daten lokal.</div>
                 </div>
-                <Switch className="data-[state=checked]:bg-primary" />
               </div>
-              <div className="flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center shadow-inner">
-                    <Bell className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-white mb-0.5">Erinnerungen</div>
-                    <div className="text-xs font-medium text-gray-400">Push-Nachrichten für Schulden</div>
-                  </div>
-                </div>
-                <Switch defaultChecked className="data-[state=checked]:bg-primary" />
-              </div>
+              <Button 
+                variant="destructive" 
+                className="w-full font-bold"
+                onClick={handleClearData}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Alle Daten löschen
+              </Button>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Data & Backup */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2">Daten</h3>
-          <Card className="glass-lg border-white/5 overflow-hidden rounded-3xl p-1">
-            <CardContent className="p-3">
-              <div className="flex flex-col gap-3">
-                <Button variant="outline" className="w-full glass border-white/5 justify-start gap-4 h-14 rounded-2xl hover:bg-white/10" onClick={handleSave}>
-                  <Download className="w-5 h-5 text-gray-400" />
-                  <span className="text-base font-bold text-white">Backup exportieren (CSV)</span>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="pt-6 text-center pb-8">
-          <p className="text-sm font-bold text-gray-500 tracking-widest uppercase">Rest-Express v1.0</p>
-          <p className="text-xs font-medium text-gray-600 mt-1">iOS 26 Design System</p>
         </div>
 
       </div>

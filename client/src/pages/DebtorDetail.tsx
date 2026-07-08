@@ -15,7 +15,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, Trash2, CreditCard, TrendingUp, Phone, Calendar, Clock, Edit2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, CreditCard, TrendingUp, Phone, Calendar, Clock, Edit2, MessageCircle } from "lucide-react";
 
 export default function DebtorDetail() {
   const [match, params] = useRoute("/debtor/:id");
@@ -88,6 +88,26 @@ export default function DebtorDetail() {
     }
   };
 
+  const handleWhatsApp = () => {
+    if (!debtor.phone) {
+      toast({ title: "Fehlt", description: "Keine Telefonnummer hinterlegt.", variant: "destructive" });
+      return;
+    }
+    
+    // Format number for WhatsApp (remove spaces, leading zeros etc.)
+    let phoneStr = debtor.phone.replace(/[^0-9+]/g, '');
+    if (phoneStr.startsWith('00')) {
+      phoneStr = '+' + phoneStr.substring(2);
+    } else if (phoneStr.startsWith('0')) {
+      phoneStr = '+49' + phoneStr.substring(1); // Default to German code if just local number
+    }
+    
+    const amount = debtor.balance.toFixed(2);
+    const text = encodeURIComponent(`Hallo ${debtor.name}, du hast noch einen offenen Betrag von ${amount}€ bei mir. Bitte denk an die Begleichung!`);
+    
+    window.open(`https://wa.me/${phoneStr}?text=${text}`, '_blank');
+  };
+
   const totalPaid = debtor.payments.reduce((sum, p) => sum + p.amount, 0);
   const initialAmount = debtor.balance + totalPaid;
 
@@ -116,6 +136,14 @@ export default function DebtorDetail() {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div className="flex gap-3">
+            {debtor.phone && (
+              <button 
+                onClick={handleWhatsApp}
+                className="flex items-center justify-center w-11 h-11 rounded-full glass border-white/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors shadow-sm"
+              >
+                <MessageCircle className="h-5 w-5" />
+              </button>
+            )}
             <button className="flex items-center justify-center w-11 h-11 rounded-full glass border-white/10 text-white hover:bg-white/10 transition-colors shadow-sm">
               <Phone className="h-5 w-5" />
             </button>
@@ -183,19 +211,22 @@ export default function DebtorDetail() {
 
           {/* Quick Actions (Reminder) */}
           {debtor.balance > 0 && (
-            <Card className="glass-lg border-white/5 rounded-3xl p-1 overflow-hidden relative group cursor-pointer hover:bg-white/5 transition-colors">
+            <Card 
+              className="glass-lg border-white/5 rounded-3xl p-1 overflow-hidden relative group cursor-pointer hover:bg-emerald-500/10 transition-colors"
+              onClick={handleWhatsApp}
+            >
               <CardContent className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                    <Clock className="w-6 h-6 text-blue-400" />
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
+                    <MessageCircle className="w-6 h-6 text-emerald-400" />
                   </div>
                   <div>
-                    <div className="text-base font-bold text-white mb-0.5">Erinnerung</div>
-                    <div className="text-xs text-gray-400 font-medium">Push vor Fälligkeit</div>
+                    <div className="text-base font-bold text-white mb-0.5">Erinnerung senden</div>
+                    <div className="text-xs text-gray-400 font-medium">WhatsApp Nachricht mit Betrag</div>
                   </div>
                 </div>
-                <div className="w-14 h-8 bg-white/10 rounded-full relative shadow-inner p-1">
-                  <div className="absolute left-1 top-1 w-6 h-6 bg-gray-400 rounded-full shadow-md"></div>
+                <div className="w-10 h-10 bg-white/5 rounded-full relative shadow-inner flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4 text-gray-400" />
                 </div>
               </CardContent>
             </Card>

@@ -24,6 +24,7 @@ export default function Debtors() {
   const [_location, setLocation] = useLocation();
   
   const [newDebtorName, setNewDebtorName] = useState("");
+  const [newDebtorPhone, setNewDebtorPhone] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [payAmount, setPayAmount] = useState("");
   const [activeDebtor, setActiveDebtor] = useState<string | null>(null);
@@ -33,8 +34,9 @@ export default function Debtors() {
 
   const handleAddDebtor = () => {
     if (newDebtorName.trim()) {
-      dispatch({ type: "ADD_DEBTOR", name: newDebtorName });
+      dispatch({ type: "ADD_DEBTOR", name: newDebtorName, phone: newDebtorPhone.trim() || undefined });
       setNewDebtorName("");
+      setNewDebtorPhone("");
       setIsAddOpen(false);
       toast({ title: "Erfolgreich", description: "Kunde angelegt." });
     }
@@ -142,9 +144,11 @@ export default function Debtors() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-gray-400 px-1">Telefonnummer (Optional)</label>
+                  <label className="text-xs font-medium text-gray-400 px-1">WhatsApp / Telefonnummer</label>
                   <Input 
-                    placeholder="0170 1234567" 
+                    placeholder="+49 170 1234567"
+                    value={newDebtorPhone}
+                    onChange={(e) => setNewDebtorPhone(e.target.value)}
                     className="glass border-white/10 text-white rounded-2xl h-14 px-4 text-lg focus-visible:ring-primary/50 focus-visible:border-primary/50"
                   />
                 </div>

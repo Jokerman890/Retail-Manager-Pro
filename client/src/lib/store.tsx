@@ -37,6 +37,7 @@ export type DebtPayment = {
 export type Debtor = {
   id: string;
   name: string;
+  phone?: string;
   balance: number;
   items: DebtItem[];
   payments: DebtPayment[];
@@ -98,7 +99,7 @@ export type Action =
   | { type: "CANCEL_SALE"; saleId: string; reason?: string }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number; reason?: string }
   | { type: "WITHDRAWAL"; productId: string; quantity: number; note: string }
-  | { type: "ADD_DEBTOR"; name: string }
+  | { type: "ADD_DEBTOR"; name: string; phone?: string }
   | { type: "DELETE_DEBTOR"; id: string }
   | { type: "PAY_DEBT"; debtorId: string; amount: number }
   | { type: "CANCEL_PAYMENT"; debtorId: string; paymentId: string; reason?: string }
@@ -343,6 +344,7 @@ function reducer(state: State, action: Action): State {
       const newDebtor: Debtor = {
         id: `d_${Date.now()}`,
         name: action.name,
+        phone: action.phone,
         balance: 0,
         items: [],
         payments: []

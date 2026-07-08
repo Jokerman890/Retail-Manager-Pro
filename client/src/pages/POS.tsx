@@ -333,7 +333,7 @@ export default function POS() {
                               onClick={() => {
                               if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
                                 const newQuantity = Math.max(0, item.quantity - 0.1);
-                                if (newQuantity <= 0) {
+                                if (newQuantity <= 0.01) { // Floating point precision check
                                   deleteFromCart(item.product.id);
                                 } else {
                                   dispatch({ type: "SET_CART_QUANTITY", productId: item.product.id, quantity: newQuantity });
@@ -436,7 +436,7 @@ export default function POS() {
 
             {inputType === "weight" && (
               <div className="grid grid-cols-4 gap-2">
-                {[0.1, 0.2, 0.5, 1.0].map(amount => (
+                {[0.1, 0.2, 0.5, 1, 2, 3, 5, 10].map(amount => (
                   <Button
                     key={amount}
                     variant="outline"

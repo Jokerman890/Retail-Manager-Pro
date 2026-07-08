@@ -113,10 +113,11 @@ export type Action =
 
 const initialState: State = {
   products: [
-    { id: "p1", name: "Bio Apfelsaft", price: 2.5, stock: 45, category: "Getränke", color: "bg-emerald-100 text-emerald-700", unit: "Stk" },
-    { id: "p2", name: "Kaffee Crema", price: 4.99, stock: 12, category: "Lebensmittel", color: "bg-amber-100 text-amber-700", unit: "Stk" },
-    { id: "p3", name: "Vollkornbrot", price: 3.2, stock: 8, category: "Bäckerei", color: "bg-orange-100 text-orange-700", unit: "Stk" },
-    { id: "p4", name: "Schokoriegel", price: 1.2, stock: 110, category: "Snacks", color: "bg-red-100 text-red-700", unit: "Stk" },
+    { id: "p1", name: "Amnesia Haze", price: 12.0, stock: 250, category: "Sativa", color: "bg-emerald-100 text-emerald-700", unit: "g" },
+    { id: "p2", name: "OG Kush", price: 10.5, stock: 150, category: "Indica", color: "bg-purple-100 text-purple-700", unit: "g" },
+    { id: "p3", name: "White Widow", price: 11.0, stock: 300, category: "Hybrid", color: "bg-amber-100 text-amber-700", unit: "g" },
+    { id: "p4", name: "Lemon Haze", price: 13.5, stock: 120, category: "Sativa", color: "bg-yellow-100 text-yellow-700", unit: "g" },
+    { id: "p5", name: "Papers & Tips", price: 2.5, stock: 50, category: "Zubehör", color: "bg-gray-100 text-gray-700", unit: "Stk" },
   ],
   cart: [],
   sales: [],

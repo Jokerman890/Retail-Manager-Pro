@@ -47,6 +47,8 @@ export type Sale = {
   id: string;
   items: CartItem[];
   total: number;
+  subtotal: number; // vor Rabatt
+  discount: number; // Rabatt in Prozent (0-100)
   date: string;
   paymentMethod: "Bar" | "Rechnung" | "Schulden" | "Karte" | "Offen";
   barAmount?: number;
@@ -95,7 +97,7 @@ export type Action =
   | { type: "REMOVE_FROM_CART"; productId: string; amount?: number }
   | { type: "SET_CART_QUANTITY"; productId: string; quantity: number }
   | { type: "CLEAR_CART" }
-  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number }
+  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number; discount?: number }
   | { type: "CANCEL_SALE"; saleId: string; reason?: string }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number; reason?: string }
   | { type: "WITHDRAWAL"; productId: string; quantity: number; note: string }
@@ -113,11 +115,42 @@ export type Action =
 
 const initialState: State = {
   products: [
+    // Sativa
     { id: "p1", name: "Amnesia Haze", price: 12.0, stock: 250, category: "Sativa", color: "bg-emerald-100 text-emerald-700", unit: "g" },
-    { id: "p2", name: "OG Kush", price: 10.5, stock: 150, category: "Indica", color: "bg-purple-100 text-purple-700", unit: "g" },
-    { id: "p3", name: "White Widow", price: 11.0, stock: 300, category: "Hybrid", color: "bg-amber-100 text-amber-700", unit: "g" },
     { id: "p4", name: "Lemon Haze", price: 13.5, stock: 120, category: "Sativa", color: "bg-yellow-100 text-yellow-700", unit: "g" },
-    { id: "p5", name: "Papers & Tips", price: 2.5, stock: 50, category: "Zubehör", color: "bg-gray-100 text-gray-700", unit: "Stk" },
+    { id: "s1", name: "Sour Diesel", price: 11.5, stock: 200, category: "Sativa", color: "bg-lime-100 text-lime-700", unit: "g" },
+    { id: "s2", name: "Jack Herer", price: 12.5, stock: 150, category: "Sativa", color: "bg-green-100 text-green-700", unit: "g" },
+    { id: "s3", name: "Silver Haze", price: 14.0, stock: 90, category: "Sativa", color: "bg-teal-100 text-teal-700", unit: "g" },
+    { id: "s4", name: "Strawberry Cough", price: 13.0, stock: 110, category: "Sativa", color: "bg-red-100 text-red-700", unit: "g" },
+    
+    // Indica
+    { id: "p2", name: "OG Kush", price: 10.5, stock: 150, category: "Indica", color: "bg-purple-100 text-purple-700", unit: "g" },
+    { id: "i1", name: "Granddaddy Purple", price: 11.0, stock: 180, category: "Indica", color: "bg-fuchsia-100 text-fuchsia-700", unit: "g" },
+    { id: "i2", name: "Northern Lights", price: 10.0, stock: 220, category: "Indica", color: "bg-blue-100 text-blue-700", unit: "g" },
+    { id: "i3", name: "Hindu Kush", price: 9.5, stock: 160, category: "Indica", color: "bg-indigo-100 text-indigo-700", unit: "g" },
+    { id: "i4", name: "Bubba Kush", price: 12.0, stock: 140, category: "Indica", color: "bg-violet-100 text-violet-700", unit: "g" },
+    { id: "i5", name: "Purple Punch", price: 11.5, stock: 130, category: "Indica", color: "bg-pink-100 text-pink-700", unit: "g" },
+    
+    // Hybrid
+    { id: "p3", name: "White Widow", price: 11.0, stock: 300, category: "Hybrid", color: "bg-amber-100 text-amber-700", unit: "g" },
+    { id: "h1", name: "Girl Scout Cookies", price: 12.5, stock: 175, category: "Hybrid", color: "bg-orange-100 text-orange-700", unit: "g" },
+    { id: "h2", name: "Blue Dream", price: 11.5, stock: 210, category: "Hybrid", color: "bg-cyan-100 text-cyan-700", unit: "g" },
+    { id: "h3", name: "Pineapple Express", price: 13.0, stock: 145, category: "Hybrid", color: "bg-yellow-200 text-yellow-800", unit: "g" },
+    { id: "h4", name: "Gelato", price: 14.5, stock: 85, category: "Hybrid", color: "bg-rose-100 text-rose-700", unit: "g" },
+    { id: "h5", name: "Wedding Cake", price: 15.0, stock: 70, category: "Hybrid", color: "bg-stone-100 text-stone-700", unit: "g" },
+    { id: "h6", name: "Gorilla Glue #4", price: 13.5, stock: 115, category: "Hybrid", color: "bg-amber-200 text-amber-800", unit: "g" },
+
+    // Hasch / Extracts
+    { id: "e1", name: "Afghan Hash", price: 8.5, stock: 500, category: "Hasch", color: "bg-stone-200 text-stone-800", unit: "g" },
+    { id: "e2", name: "Moroccan Hash", price: 9.0, stock: 450, category: "Hasch", color: "bg-yellow-300 text-yellow-900", unit: "g" },
+    { id: "e3", name: "Pollen", price: 10.0, stock: 200, category: "Hasch", color: "bg-orange-200 text-orange-800", unit: "g" },
+
+    // Zubehör
+    { id: "z1", name: "OCB Long Papers", price: 2.0, stock: 50, category: "Zubehör", color: "bg-gray-100 text-gray-700", unit: "Stk" },
+    { id: "z2", name: "RAW Black Papers", price: 2.5, stock: 45, category: "Zubehör", color: "bg-slate-100 text-slate-700", unit: "Stk" },
+    { id: "z3", name: "Aktivkohlefilter", price: 7.5, stock: 30, category: "Zubehör", color: "bg-zinc-100 text-zinc-700", unit: "Stk" },
+    { id: "z4", name: "Grinder (Metall)", price: 15.0, stock: 15, category: "Zubehör", color: "bg-neutral-100 text-neutral-700", unit: "Stk" },
+    { id: "z5", name: "Feuerzeug", price: 1.5, stock: 80, category: "Zubehör", color: "bg-red-100 text-red-700", unit: "Stk" },
   ],
   cart: [],
   sales: [],
@@ -204,11 +237,16 @@ function reducer(state: State, action: Action): State {
         if (!action.debtorId) return state; // Ensure customer is present
       }
       
-      const total = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+      const discountPercent = action.discount || 0;
+      const total = subtotal * (1 - (discountPercent / 100));
+      
       const newSaleId = `s_${Date.now()}`;
       const newSale: Sale = {
         id: newSaleId,
         items: [...state.cart],
+        subtotal,
+        discount: discountPercent,
         total,
         date: new Date().toISOString(),
         paymentMethod: action.paymentMethod,

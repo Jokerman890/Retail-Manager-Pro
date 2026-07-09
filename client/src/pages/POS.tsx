@@ -34,6 +34,7 @@ export default function POS() {
   const [paymentMethod, setPaymentMethod] = useState<"Bar" | "Karte" | "Offen">("Bar");
   const [barAmount, setBarAmount] = useState("");
   const [debtName, setDebtName] = useState("");
+  const [discountPercent, setDiscountPercent] = useState<number>(0);
   
   const categories = useMemo(() => {
     return ["Alle", ...Array.from(new Set(state.products.map(p => p.category)))];
@@ -50,7 +51,8 @@ export default function POS() {
     return filtered;
   }, [state.products, activeCategory, searchQuery]);
 
-  const total = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const total = subtotal * (1 - (discountPercent / 100));
   
   // Bar calculations
   const receivedAmount = parseFloat(barAmount || "0");
@@ -134,7 +136,8 @@ export default function POS() {
       dispatch({ 
         type: "CHECKOUT", 
         paymentMethod: "Bar",
-        barAmount: total
+        barAmount: total,
+        discount: discountPercent
       });
     } else if (paymentMethod === "Offen") {
       if (!debtName.trim()) {
@@ -145,19 +148,22 @@ export default function POS() {
         type: "CHECKOUT", 
         paymentMethod: "Schulden",
         barAmount: 0,
-        debtAmount: total
+        debtAmount: total,
+        discount: discountPercent
       });
       // In a real app we would dispatch a CREATE_DEBT action here with the name
     } else {
       dispatch({ 
         type: "CHECKOUT", 
         paymentMethod: "Rechnung", // mapping Karte to what store expects
-        barAmount: 0
+        barAmount: 0,
+        discount: discountPercent
       });
     }
 
     setBarAmount("");
     setDebtName("");
+    setDiscountPercent(0);
     setPaymentMethod("Bar");
     setIsCheckoutOpen(false);
     toast({
@@ -375,9 +381,34 @@ export default function POS() {
 
             {/* Checkout Action Area */}
             <div className="p-6 glass-lg border-t border-white/10 bg-black/60 relative z-30">
+              
+              <div className="flex justify-between items-center mb-3 px-2">
+                <span className="text-gray-400 text-sm font-bold uppercase tracking-widest">Rabatt (%)</span>
+                <div className="flex gap-2">
+                  {[0, 10, 20].map(percent => (
+                    <Button 
+                      key={percent}
+                      variant="outline" 
+                      size="sm"
+                      className={`rounded-xl h-8 px-3 font-bold transition-all ${discountPercent === percent ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "glass border-white/5 text-gray-400 hover:text-white hover:bg-white/10"}`}
+                      onClick={() => setDiscountPercent(percent)}
+                    >
+                      {percent === 0 ? 'Kein' : `-${percent}%`}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {discountPercent > 0 && (
+                <div className="flex justify-between items-center mb-2 px-2 text-emerald-400 font-medium">
+                  <span>Zwischensumme</span>
+                  <span className="line-through">€{subtotal.toFixed(2)}</span>
+                </div>
+              )}
+              
               <div className="flex justify-between items-end mb-6 px-2">
                 <span className="text-gray-400 text-base font-bold uppercase tracking-widest">Summe</span>
-                <span className="text-5xl font-black text-white tracking-tighter drop-shadow-lg">
+                <span className={`text-5xl font-black tracking-tighter drop-shadow-lg ${discountPercent > 0 ? 'text-emerald-400' : 'text-white'}`}>
                   €{total.toFixed(2)}
                 </span>
               </div>

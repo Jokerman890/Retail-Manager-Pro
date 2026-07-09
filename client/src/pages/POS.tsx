@@ -273,16 +273,17 @@ export default function POS() {
         </div>
 
         {/* RIGHT COLUMN: Cart */}
-        <div className="w-full lg:w-[460px] flex flex-col order-1 lg:order-2 h-full px-4 lg:px-0">
-          <div className="flex-1 flex flex-col bg-black/40 backdrop-blur-2xl lg:rounded-[40px] border border-white/10 shadow-2xl overflow-hidden relative">
+        <div className="w-full lg:w-[460px] flex flex-col order-1 lg:order-2 h-full px-4 lg:px-0 animate-fadeInRight" style={{animationDelay: '0.2s', animationFillMode: 'both'}}>
+          <div className="flex-1 flex flex-col bg-black/40 backdrop-blur-2xl lg:rounded-[40px] border border-white/10 shadow-2xl overflow-hidden relative transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
             
             {/* Cart Header */}
-            <div className="p-6 pb-4 border-b border-white/5 flex justify-between items-center bg-white/5">
-              <h2 className="text-2xl font-black text-white flex items-center gap-3">
-                <ShoppingCart className="w-7 h-7 text-primary" />
+            <div className="p-6 pb-4 border-b border-white/5 flex justify-between items-center bg-white/5 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 translate-x-[-100%] animate-[shimmer_3s_infinite]"></div>
+              <h2 className="text-2xl font-black text-white flex items-center gap-3 relative z-10">
+                <ShoppingCart className="w-7 h-7 text-primary wiggle" />
                 Warenkorb
               </h2>
-              <div className="bg-white/10 text-white px-3 py-1 rounded-full text-sm font-bold">
+              <div className="bg-white/10 text-white px-3 py-1 rounded-full text-sm font-bold shadow-inner relative z-10">
                 {state.cart.reduce((sum, item) => sum + item.quantity, 0)} Artikel
               </div>
             </div>
@@ -382,16 +383,21 @@ export default function POS() {
               </div>
 
               <Button 
-                className={`w-full h-20 rounded-[24px] text-2xl font-black tracking-wide transition-all duration-300 ${
+                className={`w-full h-20 rounded-[24px] text-2xl font-black tracking-wide transition-all duration-500 overflow-hidden relative group ${
                   total === 0 
                     ? "opacity-50 cursor-not-allowed glass border-white/5 text-gray-500" 
-                    : "bg-primary hover:bg-primary/90 text-white shadow-[0_10px_40px_rgba(var(--primary),0.4)] hover:shadow-[0_15px_50px_rgba(var(--primary),0.6)] border-none hover:-translate-y-1"
+                    : "bg-primary hover:bg-primary/90 text-white shadow-[0_10px_40px_rgba(var(--primary),0.4)] hover:shadow-[0_15px_50px_rgba(var(--primary),0.6)] border-none hover:-translate-y-1 active:scale-[0.98]"
                 }`} 
                 onClick={() => setIsCheckoutOpen(true)}
                 disabled={total === 0}
               >
-                Zahlen
-                <ChevronRight className="ml-2 h-8 w-8" />
+                {total > 0 && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  Zahlen
+                  <ChevronRight className={`h-8 w-8 ${total > 0 ? 'group-hover:translate-x-2 transition-transform duration-300' : ''}`} />
+                </span>
               </Button>
             </div>
           </div>

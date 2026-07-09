@@ -1,11 +1,11 @@
 import { Layout } from "@/components/Layout";
 import { useStore } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Users, Package, Wallet, History, ShoppingCart, ArrowRight } from "lucide-react";
+import { TrendingUp, Users, Package, Wallet, History, ShoppingCart, ArrowRight, CalendarClock, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { format, subDays, startOfDay, isSameDay } from "date-fns";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { format, subDays, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
 
 export default function Dashboard() {
@@ -19,6 +19,10 @@ export default function Dashboard() {
   
   const totalDebt = state.debtors.reduce((sum, debtor) => sum + debtor.balance, 0);
   const lowStockItems = state.products.filter(p => p.stock < 10).length;
+
+  // Mocking due/overdue
+  const overdueDebts = state.debtors.filter((_, i) => i % 4 === 0 && state.debtors[i].balance > 0).length;
+  const dueTodayDebts = state.debtors.filter((_, i) => i % 4 === 1 && state.debtors[i].balance > 0).length;
 
   // Generate chart data for the last 7 days
   const chartData = Array.from({ length: 7 }).map((_, i) => {
@@ -36,10 +40,72 @@ export default function Dashboard() {
     <Layout title="Übersicht">
       <div className="p-4 space-y-6 max-w-4xl mx-auto pb-32">
         
-        <div className="mb-2 mt-2">
-          <h2 className="text-3xl font-black text-white tracking-tight mb-2">Hallo! 👋</h2>
+        <div className="mb-2 mt-2 animate-fadeInDown">
+          <h2 className="text-3xl font-black text-white tracking-tight mb-2 inline-block relative">
+            Hallo! 👋
+            <span className="absolute -inset-1 rounded-lg bg-white/5 blur-xl -z-10 pulse-glow"></span>
+          </h2>
           <p className="text-sm font-medium text-gray-400">Hier ist deine aktuelle Geschäftsübersicht.</p>
         </div>
+
+        {/* DRINGEND SECTION */}
+        {(overdueDebts > 0 || dueTodayDebts > 0 || lowStockItems > 0) && (
+          <div className="mb-6 space-y-3">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2">Achtung</h3>
+            <div className="grid grid-cols-1 gap-4 animate-stagger">
+              {overdueDebts > 0 && (
+                <Card className="glass-lg border-red-500/30 cursor-pointer hover:bg-red-500/10 active:scale-[0.98] transition-all duration-300 rounded-3xl overflow-hidden p-1 shadow-[0_0_20px_rgba(239,68,68,0.15)] hover:shadow-[0_0_30px_rgba(239,68,68,0.3)] hover:-translate-y-1 group" onClick={() => setLocation('/debtors')}>
+                  <CardContent className="p-4 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-red-500/0 via-red-500/10 to-red-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                    <div className="flex items-center gap-4 relative z-10">
+                      <div className="w-12 h-12 rounded-2xl bg-red-500/20 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform duration-300">
+                        <AlertCircle className="h-6 w-6 text-red-500 wiggle" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-lg text-white mb-0.5">{overdueDebts} überfällige Schulden</div>
+                        <div className="text-xs font-medium text-red-400">Bitte Kunden kontaktieren</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {dueTodayDebts > 0 && (
+                <Card className="glass-lg border-orange-500/30 cursor-pointer hover:bg-orange-500/10 active:scale-[0.98] transition-all duration-300 rounded-3xl overflow-hidden p-1 shadow-[0_0_20px_rgba(249,115,22,0.15)] hover:shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:-translate-y-1 group" onClick={() => setLocation('/debtors')}>
+                  <CardContent className="p-4 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-orange-500/0 via-orange-500/10 to-orange-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                    <div className="flex items-center gap-4 relative z-10">
+                      <div className="w-12 h-12 rounded-2xl bg-orange-500/20 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform duration-300">
+                        <CalendarClock className="h-6 w-6 text-orange-400 bounce-subtle" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-lg text-white mb-0.5">{dueTodayDebts} heute fällige Zahlungen</div>
+                        <div className="text-xs font-medium text-orange-400">Erinnerungen prüfen</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {lowStockItems > 0 && (
+                <Card className="glass-lg border-amber-500/30 cursor-pointer hover:bg-amber-500/10 active:scale-[0.98] transition-all duration-300 rounded-3xl overflow-hidden p-1 shadow-[0_0_20px_rgba(245,158,11,0.15)] hover:shadow-[0_0_30px_rgba(245,158,11,0.3)] hover:-translate-y-1 group" onClick={() => setLocation('/inventory')}>
+                  <CardContent className="p-4 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-amber-500/0 via-amber-500/10 to-amber-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                    <div className="flex items-center gap-4 relative z-10">
+                      <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform duration-300">
+                        <Package className="h-6 w-6 text-amber-500 float" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-lg text-white mb-0.5">{lowStockItems} Produkte fast leer</div>
+                        <div className="text-xs font-medium text-amber-400">Bestand auffüllen</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Primary Stats */}
         <div className="grid grid-cols-2 gap-4">

@@ -52,7 +52,7 @@
     "embla-carousel-react": "^8.6.0",
     "express": "^5.0.1",
     "express-session": "^1.18.1",
-    "framer-motion": "^12.23.24",
+    "framer-motion": "^12.38.0",
     "input-otp": "^1.4.2",
     "lodash": "^4.18.0",
     "lucide-react": "^0.545.0",
@@ -106,5 +106,10 @@
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.8"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
   }
 }

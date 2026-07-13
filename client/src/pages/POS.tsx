@@ -3,7 +3,7 @@ import { useStore, Product } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { ShoppingCart, Plus, Minus, Search, Trash2, CreditCard, Banknote, FileText, Calculator, CheckCircle2, X, ChevronRight } from "lucide-react";
+import { ShoppingCart, Plus, Minus, Search, Trash2, CreditCard, Banknote, FileText, Calculator, CheckCircle2, X, ChevronRight, Printer, Check } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -59,6 +59,10 @@ export default function POS() {
   const isUnderpaid = paymentMethod === "Bar" && barAmount && receivedAmount < total;
   const missingAmount = total - receivedAmount;
   const changeAmount = receivedAmount - total;
+
+  // Receipt State
+  const [lastSaleId, setLastSaleId] = useState<string | null>(null);
+  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
   // Cart Functions
   const addToCart = (product: Product, amount: number) => {
@@ -166,10 +170,21 @@ export default function POS() {
     setDiscountPercent(0);
     setPaymentMethod("Bar");
     setIsCheckoutOpen(false);
-    toast({
-      title: "Zahlung erfolgreich!",
-      description: `Betrag: €${total.toFixed(2)} wurde gebucht.`,
-    });
+    
+    // We assume the last sale in state is the one we just created
+    // A slight delay ensures state has updated
+    setTimeout(() => {
+      const sales = JSON.parse(localStorage.getItem('rechner_pro_state_v1') || '{}').sales || [];
+      if (sales.length > 0) {
+        setLastSaleId(sales[sales.length - 1].id);
+        setIsReceiptOpen(true);
+      } else {
+        toast({
+          title: "Zahlung erfolgreich!",
+          description: `Betrag: €${total.toFixed(2)} wurde gebucht.`,
+        });
+      }
+    }, 100);
   };
 
   const addQuickAmount = (amount: number) => {
@@ -735,6 +750,93 @@ export default function POS() {
             >
               {paymentMethod === "Karte" ? "Kartenzahlung erfolgreich" : "Zahlung abschließen"}
               <CheckCircle2 className="ml-3 h-8 w-8" />
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Receipt Modal */}
+      <Dialog open={isReceiptOpen} onOpenChange={setIsReceiptOpen}>
+        <DialogContent className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
+          <div className="bg-white text-black p-6 font-mono text-sm relative">
+            {/* Logo/Header */}
+            <div className="text-center mb-6 border-b-2 border-black border-dashed pb-4">
+              <h2 className="text-2xl font-black uppercase tracking-widest">Rechner Pro</h2>
+              <p className="text-xs mt-1">Musterstr. 123, 12345 Berlin</p>
+              <p className="text-xs">Steuer-Nr: 123/456/789</p>
+            </div>
+            
+            {/* Meta */}
+            <div className="flex justify-between mb-4 text-xs font-bold">
+              <span>Beleg: {lastSaleId?.split('_')[1]?.substring(0, 6)}</span>
+              <span>{new Date().toLocaleDateString('de-DE')} {new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'})}</span>
+            </div>
+
+            {/* Items */}
+            <div className="space-y-2 mb-4 border-b-2 border-black border-dashed pb-4">
+              {state.sales.find(s => s.id === lastSaleId)?.items.map((item, idx) => (
+                <div key={idx} className="flex justify-between">
+                  <div className="flex-1">
+                    <div className="font-bold">{item.product.name}</div>
+                    <div className="text-xs text-gray-600">
+                      {item.product.unit === 'Stk' ? item.quantity : item.quantity.toFixed(1)}{item.product.unit === 'Stk' ? 'x' : item.product.unit} à €{item.product.price.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="font-bold text-right">
+                    €{(item.product.price * item.quantity).toFixed(2)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Totals */}
+            <div className="space-y-1 mb-6 border-b-2 border-black border-dashed pb-4">
+              {state.sales.find(s => s.id === lastSaleId)?.discount ? (
+                <>
+                  <div className="flex justify-between">
+                    <span>Zwischensumme</span>
+                    <span>€{state.sales.find(s => s.id === lastSaleId)?.subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-red-600">
+                    <span>Rabatt ({state.sales.find(s => s.id === lastSaleId)?.discount}%)</span>
+                    <span>-€{((state.sales.find(s => s.id === lastSaleId)?.subtotal || 0) * ((state.sales.find(s => s.id === lastSaleId)?.discount || 0)/100)).toFixed(2)}</span>
+                  </div>
+                </>
+              ) : null}
+              <div className="flex justify-between text-lg font-black pt-2">
+                <span>GESAMT</span>
+                <span>€{state.sales.find(s => s.id === lastSaleId)?.total.toFixed(2)}</span>
+              </div>
+            </div>
+
+            {/* Payment Method */}
+            <div className="text-center text-xs font-bold mb-4">
+              <p>Zahlungsart: {state.sales.find(s => s.id === lastSaleId)?.paymentMethod}</p>
+              <p className="mt-4 italic">Vielen Dank für deinen Einkauf!</p>
+            </div>
+            
+            {/* Cut line decoration at bottom */}
+            <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-gray-300 to-transparent opacity-50" style={{ backgroundImage: 'linear-gradient(to right, #ccc 50%, rgba(255,255,255,0) 0%)', backgroundPosition: 'bottom', backgroundSize: '10px 1px', backgroundRepeat: 'repeat-x' }}></div>
+          </div>
+          
+          {/* Actions */}
+          <div className="p-4 grid grid-cols-2 gap-3 bg-black/60">
+            <Button 
+              className="h-12 rounded-xl font-bold bg-white text-black hover:bg-gray-200 shadow-xl"
+              onClick={() => {
+                toast({ title: "Druckauftrag gesendet", description: "Der Beleg wird gedruckt." });
+                setIsReceiptOpen(false);
+              }}
+            >
+              <Printer className="mr-2 h-5 w-5" />
+              Drucken
+            </Button>
+            <Button 
+              className="h-12 rounded-xl font-bold bg-primary hover:bg-primary/90 text-white shadow-xl border-none"
+              onClick={() => setIsReceiptOpen(false)}
+            >
+              <Check className="mr-2 h-5 w-5" />
+              Fertig
             </Button>
           </div>
         </DialogContent>

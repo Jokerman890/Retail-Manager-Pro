@@ -80,6 +80,16 @@ export type Settings = {
   autoLockMinutes: number;
 };
 
+export type DailyClosing = {
+  id: string;
+  date: string;
+  expectedCash: number;
+  actualCash: number;
+  difference: number;
+  totalRevenue: number;
+  salesCount: number;
+};
+
 export type State = {
   products: Product[];
   cart: CartItem[];
@@ -87,6 +97,7 @@ export type State = {
   debtors: Debtor[];
   auditLog: AuditEntry[];
   withdrawals: Withdrawal[];
+  dailyClosings: DailyClosing[];
   settings: Settings;
   isUnlocked: boolean;
   lastActive: string;
@@ -111,7 +122,8 @@ export type Action =
   | { type: "UPDATE_SETTINGS"; settings: Partial<Settings> }
   | { type: "UNLOCK"; pin: string }
   | { type: "LOCK" }
-  | { type: "UPDATE_LAST_ACTIVE" };
+  | { type: "UPDATE_LAST_ACTIVE" }
+  | { type: "ADD_DAILY_CLOSING"; expectedCash: number; actualCash: number; difference: number; totalRevenue: number; salesCount: number };
 
 const initialState: State = {
   products: [
@@ -157,6 +169,7 @@ const initialState: State = {
   debtors: [],
   auditLog: [],
   withdrawals: [],
+  dailyClosings: [],
   settings: {
     pin: "1234",
     isPinEnabled: false,
@@ -507,6 +520,33 @@ function reducer(state: State, action: Action): State {
 
     case "UPDATE_LAST_ACTIVE": {
       return { ...state, lastActive: new Date().toISOString() };
+    }
+      
+    case "ADD_DAILY_CLOSING": {
+      const closing: DailyClosing = {
+        id: `dc_${Date.now()}`,
+        date: new Date().toISOString(),
+        expectedCash: action.expectedCash,
+        actualCash: action.actualCash,
+        difference: action.difference,
+        totalRevenue: action.totalRevenue,
+        salesCount: action.salesCount
+      };
+      
+      const newAuditLog: AuditEntry = {
+        id: `a_${Date.now()}`,
+        date: new Date().toISOString(),
+        type: "STOCK_CORRECTION", // Using an existing type for now or we could add DAILY_CLOSING to AuditType
+        user: "System",
+        details: `Tagesabschluss: Ist: €${action.actualCash.toFixed(2)} | Soll: €${action.expectedCash.toFixed(2)} | Diff: €${action.difference.toFixed(2)}`,
+        data: closing
+      };
+
+      return {
+        ...state,
+        dailyClosings: [...(state.dailyClosings || []), closing],
+        auditLog: [newAuditLog, ...state.auditLog]
+      };
     }
 
     default:

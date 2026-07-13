@@ -18,6 +18,7 @@ import Settings from "@/pages/Settings";
 import Shop from "@/pages/Shop";
 import Traceability from "@/pages/Traceability";
 import Withdrawal from "@/pages/Withdrawal";
+import Closing from "@/pages/Closing";
 
 function Router() {
   const [location] = useLocation();
@@ -44,6 +45,7 @@ function Router() {
           <Route path="/settings" component={Settings}/>
           <Route path="/traceability" component={Traceability}/>
           <Route path="/withdrawal" component={Withdrawal}/>
+          <Route path="/closing" component={Closing}/>
           <Route component={NotFound} />
         </Switch>
       </motion.div>

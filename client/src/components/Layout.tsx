@@ -31,6 +31,7 @@ export function Layout({ children, title }: { children: ReactNode; title: string
     { href: "/debtors", icon: Users, label: "Kunden" },
     { href: "/products", icon: Store, label: "Artikel" },
     { href: "/traceability", icon: History, label: "Rückverfolgung" },
+    { href: "/closing", icon: Calculator, label: "Tagesabschluss" },
     { href: "/settings", icon: SettingsIcon, label: "Einstellungen" },
   ];
 

@@ -12,6 +12,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 
 import { motion, AnimatePresence } from "framer-motion";
 
+// Helper to calculate total cannabis dispensed in grams
+const calculateTotalCannabisGrams = (items: any[]) => {
+  return items.reduce((total, item) => {
+    // Only count products sold in grams (e.g. Sativa, Indica, Hybrid, Hasch)
+    if (item.product.unit === 'g') {
+      return total + item.quantity;
+    }
+    return total;
+  }, 0);
+};
+
 export default function POS() {
   const { state, dispatch } = useStore();
   const { toast } = useToast();
@@ -63,6 +74,10 @@ export default function POS() {
   // Receipt State
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
+  
+  // Warning State for Dispensing Limit
+  const [isWarningOpen, setIsWarningOpen] = useState(false);
+  const [dispenseWarning, setDispenseWarning] = useState("");
 
   // Cart Functions
   const addToCart = (product: Product, amount: number) => {
@@ -148,14 +163,74 @@ export default function POS() {
         toast({ title: "Fehler", description: "Name ist für offene Rechnungen erforderlich.", variant: "destructive" });
         return;
       }
+
+      // Check daily limit for the customer
+      const totalGramsInCart = calculateTotalCannabisGrams(state.cart);
+      if (totalGramsInCart > 0) {
+        const today = new Date().toISOString().split('T')[0];
+        const existingDebtor = state.debtors.find(d => d.name.toLowerCase() === debtName.toLowerCase().trim());
+        
+        // Find previous sales for this debtor today
+        let previousGramsToday = 0;
+        if (existingDebtor) {
+          const todaysSalesForDebtor = state.sales.filter(s => 
+            s.debtorId === existingDebtor.id && 
+            s.date.startsWith(today) && 
+            s.status !== 'cancelled'
+          );
+          
+          todaysSalesForDebtor.forEach(sale => {
+            previousGramsToday += calculateTotalCannabisGrams(sale.items);
+          });
+        }
+
+        const totalGramsToday = previousGramsToday + totalGramsInCart;
+        
+        // LEGAL LIMIT CHECK (e.g. 25g per day)
+        if (totalGramsToday > 25) {
+          setDispenseWarning(`Gesetzliches Tageslimit (25g) überschritten! Der Kunde "${debtName}" hat heute bereits ${previousGramsToday.toFixed(1)}g erhalten. Mit diesem Kauf (${totalGramsInCart.toFixed(1)}g) wären es insgesamt ${totalGramsToday.toFixed(1)}g.`);
+          setIsWarningOpen(true);
+          return; // Stop the checkout process
+        }
+      }
+      
+      // Let's create or find the debtor
+      const existingDebtor = state.debtors.find(d => d.name.toLowerCase() === debtName.toLowerCase().trim());
+      let debtorId = existingDebtor?.id;
+      
+      if (!debtorId) {
+        debtorId = `d_${Date.now()}`;
+        dispatch({
+          type: "ADD_DEBTOR",
+          name: debtName.trim()
+        });
+      }
+
       dispatch({ 
         type: "CHECKOUT", 
         paymentMethod: "Schulden",
         barAmount: 0,
         debtAmount: total,
+        debtorId: debtorId,
         discount: discountPercent
       });
-      // In a real app we would dispatch a CREATE_DEBT action here with the name
+      
+      // Add the debt to the debtor
+      // Wait a tick for the sale to be processed to get the saleId
+      setTimeout(() => {
+        const sales = JSON.parse(localStorage.getItem('rechner_pro_state_v1') || '{}').sales || [];
+        if (sales.length > 0) {
+          const lastSale = sales[sales.length - 1];
+          dispatch({
+            type: "ADD_DEBT",
+            debtorId: debtorId!,
+            amount: total,
+            note: `Verkauf ${lastSale.id.split('_')[1].substring(0, 6)}`,
+            saleId: lastSale.id
+          });
+        }
+      }, 50);
+
     } else {
       dispatch({ 
         type: "CHECKOUT", 
@@ -750,6 +825,27 @@ export default function POS() {
             >
               {paymentMethod === "Karte" ? "Kartenzahlung erfolgreich" : "Zahlung abschließen"}
               <CheckCircle2 className="ml-3 h-8 w-8" />
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Warning Modal for Limit Exceeded */}
+      <Dialog open={isWarningOpen} onOpenChange={setIsWarningOpen}>
+        <DialogContent className="max-w-[400px] rounded-[32px] glass-lg border-red-500/30 p-1 shadow-2xl bg-black/90 backdrop-blur-3xl [&>button]:hidden">
+          <div className="p-8 text-center space-y-4">
+            <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-2 animate-pulse">
+              <X className="w-10 h-10 text-red-500" />
+            </div>
+            <h2 className="text-2xl font-black text-white">Limit überschritten!</h2>
+            <p className="text-gray-300 font-medium">{dispenseWarning}</p>
+          </div>
+          <div className="p-4 bg-black/40">
+            <Button 
+              className="w-full h-14 rounded-xl font-bold bg-white/10 hover:bg-white/20 text-white"
+              onClick={() => setIsWarningOpen(false)}
+            >
+              Abbrechen
             </Button>
           </div>
         </DialogContent>

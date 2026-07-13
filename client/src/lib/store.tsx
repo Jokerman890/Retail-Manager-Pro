@@ -53,6 +53,7 @@ export type Sale = {
   paymentMethod: "Bar" | "Rechnung" | "Schulden" | "Karte" | "Offen";
   barAmount?: number;
   debtAmount?: number;
+  debtorId?: string;
   status: "completed" | "cancelled";
 };
 
@@ -265,6 +266,7 @@ function reducer(state: State, action: Action): State {
         paymentMethod: action.paymentMethod,
         barAmount: action.barAmount,
         debtAmount: action.debtAmount,
+        debtorId: action.debtorId,
         status: "completed"
       };
 

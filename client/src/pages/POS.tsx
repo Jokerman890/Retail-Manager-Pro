@@ -410,7 +410,7 @@ export default function POS() {
                         initial={{ opacity: 0, x: 20, scale: 0.95 }}
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         exit={{ opacity: 0, x: -20, scale: 0.95, transition: { duration: 0.2 } }}
-                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 35, mass: 1 }}
                         className="glass border-white/5 flex items-center p-3 pl-4 rounded-3xl gap-4 shadow-lg relative overflow-hidden group hover:bg-white/5 transition-colors"
                       >
                         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary/50 rounded-l-3xl" />

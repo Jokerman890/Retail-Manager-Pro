@@ -27,10 +27,10 @@ function Router() {
     <AnimatePresence mode="wait">
       <motion.div
         key={location}
-        initial={{ opacity: 0, scale: 0.98, filter: "blur(10px)" }}
-        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-        exit={{ opacity: 0, scale: 1.02, filter: "blur(10px)" }}
-        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ type: "spring", stiffness: 400, damping: 35, mass: 1 }}
         className="w-full h-full flex-1"
       >
         <Switch location={location}>

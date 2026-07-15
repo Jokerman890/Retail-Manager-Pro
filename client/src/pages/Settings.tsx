@@ -2,7 +2,7 @@ import { Layout } from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Lock, Save, Trash2, Database, Download, Upload } from "lucide-react";
+import { Lock, Save, Trash2, Database, Download, Upload, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStore } from "@/lib/store";
 import { Input } from "@/components/ui/input";
@@ -18,11 +18,13 @@ export default function Settings() {
   const [pin, setPin] = useState(state.settings.pin);
   const [isPinEnabled, setIsPinEnabled] = useState(state.settings.isPinEnabled);
   const [autoLockMinutes, setAutoLockMinutes] = useState(state.settings.autoLockMinutes.toString());
+  const [checkDispenseLimit, setCheckDispenseLimit] = useState(state.settings.checkDispenseLimit ?? true);
 
   useEffect(() => {
     setPin(state.settings.pin);
     setIsPinEnabled(state.settings.isPinEnabled);
     setAutoLockMinutes(state.settings.autoLockMinutes.toString());
+    setCheckDispenseLimit(state.settings.checkDispenseLimit ?? true);
   }, [state.settings]);
 
   const handleSave = () => {
@@ -36,7 +38,8 @@ export default function Settings() {
       settings: { 
         pin, 
         isPinEnabled, 
-        autoLockMinutes: parseInt(autoLockMinutes) || 5 
+        autoLockMinutes: parseInt(autoLockMinutes) || 5,
+        checkDispenseLimit
       } 
     });
     toast({ title: "Gespeichert", description: "Sicherheitseinstellungen wurden aktualisiert." });
@@ -124,7 +127,7 @@ export default function Settings() {
                 <motion.div 
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
-                  className="p-4 space-y-4 bg-white/5"
+                  className="p-4 space-y-4 bg-white/5 border-b border-white/5"
                 >
                   <div className="space-y-2">
                     <Label className="text-gray-400">4-stellige PIN</Label>
@@ -149,6 +152,19 @@ export default function Settings() {
                   </div>
                 </motion.div>
               )}
+
+              <div className="flex items-center justify-between p-4 bg-black/10">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-2xl bg-orange-500/20 flex items-center justify-center">
+                    <AlertTriangle className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div>
+                    <div className="text-base font-bold text-white mb-0.5">Abgabelimit Warnung</div>
+                    <div className="text-xs font-medium text-gray-400">Gesetzliches Tageslimit (25g) prüfen</div>
+                  </div>
+                </div>
+                <Switch checked={checkDispenseLimit} onCheckedChange={setCheckDispenseLimit} />
+              </div>
             </CardContent>
           </Card>
           

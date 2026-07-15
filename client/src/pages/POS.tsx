@@ -165,32 +165,34 @@ export default function POS() {
       }
 
       // Check daily limit for the customer
-      const totalGramsInCart = calculateTotalCannabisGrams(state.cart);
-      if (totalGramsInCart > 0) {
-        const today = new Date().toISOString().split('T')[0];
-        const existingDebtor = state.debtors.find(d => d.name.toLowerCase() === debtName.toLowerCase().trim());
-        
-        // Find previous sales for this debtor today
-        let previousGramsToday = 0;
-        if (existingDebtor) {
-          const todaysSalesForDebtor = state.sales.filter(s => 
-            s.debtorId === existingDebtor.id && 
-            s.date.startsWith(today) && 
-            s.status !== 'cancelled'
-          );
+      if (state.settings.checkDispenseLimit) {
+        const totalGramsInCart = calculateTotalCannabisGrams(state.cart);
+        if (totalGramsInCart > 0) {
+          const today = new Date().toISOString().split('T')[0];
+          const existingDebtor = state.debtors.find(d => d.name.toLowerCase() === debtName.toLowerCase().trim());
           
-          todaysSalesForDebtor.forEach(sale => {
-            previousGramsToday += calculateTotalCannabisGrams(sale.items);
-          });
-        }
+          // Find previous sales for this debtor today
+          let previousGramsToday = 0;
+          if (existingDebtor) {
+            const todaysSalesForDebtor = state.sales.filter(s => 
+              s.debtorId === existingDebtor.id && 
+              s.date.startsWith(today) && 
+              s.status !== 'cancelled'
+            );
+            
+            todaysSalesForDebtor.forEach(sale => {
+              previousGramsToday += calculateTotalCannabisGrams(sale.items);
+            });
+          }
 
-        const totalGramsToday = previousGramsToday + totalGramsInCart;
-        
-        // LEGAL LIMIT CHECK (e.g. 25g per day)
-        if (totalGramsToday > 25) {
-          setDispenseWarning(`Gesetzliches Tageslimit (25g) überschritten! Der Kunde "${debtName}" hat heute bereits ${previousGramsToday.toFixed(1)}g erhalten. Mit diesem Kauf (${totalGramsInCart.toFixed(1)}g) wären es insgesamt ${totalGramsToday.toFixed(1)}g.`);
-          setIsWarningOpen(true);
-          return; // Stop the checkout process
+          const totalGramsToday = previousGramsToday + totalGramsInCart;
+          
+          // LEGAL LIMIT CHECK (e.g. 25g per day)
+          if (totalGramsToday > 25) {
+            setDispenseWarning(`Gesetzliches Tageslimit (25g) überschritten! Der Kunde "${debtName}" hat heute bereits ${previousGramsToday.toFixed(1)}g erhalten. Mit diesem Kauf (${totalGramsInCart.toFixed(1)}g) wären es insgesamt ${totalGramsToday.toFixed(1)}g.`);
+            setIsWarningOpen(true);
+            return; // Stop the checkout process
+          }
         }
       }
       

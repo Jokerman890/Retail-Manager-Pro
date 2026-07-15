@@ -79,6 +79,7 @@ export type Settings = {
   pin: string;
   isPinEnabled: boolean;
   autoLockMinutes: number;
+  checkDispenseLimit: boolean;
 };
 
 export type DailyClosing = {
@@ -175,6 +176,7 @@ const initialState: State = {
     pin: "1234",
     isPinEnabled: false,
     autoLockMinutes: 5,
+    checkDispenseLimit: true
   },
   isUnlocked: true,
   lastActive: new Date().toISOString()

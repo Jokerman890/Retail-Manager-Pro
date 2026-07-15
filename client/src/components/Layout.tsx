@@ -92,13 +92,23 @@ export function Layout({ children, title }: { children: ReactNode; title: string
               const isActive = location === item.href;
               return (
                 <Link key={item.href} href={item.href} onClick={item.action}>
-                  <div className={`flex items-center gap-3 p-3 rounded-xl transition-all group ${isActive ? "bg-primary text-white shadow-lg" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
-                    <Icon className={`w-5 h-5 ${isActive ? "text-white" : "group-hover:text-white"}`} />
+                  <div className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-300 group ${isActive ? "bg-primary text-white shadow-[0_4px_20px_rgba(var(--primary),0.3)]" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
+                    <motion.div
+                      whileHover={{ scale: 1.15, rotate: [-5, 5, 0] }}
+                      whileTap={{ scale: 0.9 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                    >
+                      <Icon className={`w-5 h-5 transition-colors ${isActive ? "text-white" : "group-hover:text-white"}`} />
+                    </motion.div>
                     <span className="font-bold text-sm">{item.label}</span>
                     {item.badge && (
-                      <span className="ml-auto bg-destructive text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                      <motion.span 
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="ml-auto bg-destructive text-white text-xs font-bold px-2 py-0.5 rounded-full"
+                      >
                         {item.badge}
-                      </span>
+                      </motion.span>
                     )}
                   </div>
                 </Link>

@@ -427,7 +427,9 @@ export default function POS() {
                           
                           <div className="flex items-center gap-1 glass-sm rounded-2xl p-1 shadow-inner border border-white/5">
                             <motion.button 
+                              whileHover={{ scale: 1.15, backgroundColor: "rgba(255,255,255,0.15)" }}
                               whileTap={{ scale: 0.8 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 17 }}
                               className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
                               onClick={() => {
                               if (item.product.unit === "g" || item.product.unit === "kg" || item.product.unit === "l") {
@@ -448,13 +450,16 @@ export default function POS() {
                               key={item.quantity}
                               initial={{ scale: 1.5, color: "var(--primary)" }}
                               animate={{ scale: 1, color: "white" }}
+                              transition={{ type: "spring", stiffness: 500, damping: 20 }}
                               className="w-12 text-center font-black text-sm"
                             >
                               {item.product.unit === "Stk" ? item.quantity : item.quantity.toFixed(1)}
                             </motion.div>
                             
                             <motion.button 
+                              whileHover={{ scale: 1.15, backgroundColor: "rgba(255,255,255,0.15)" }}
                               whileTap={{ scale: 0.8 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 17 }}
                               className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10 text-white" 
                               onClick={() => {
                                 const incrementAmount = item.product.unit === "Stk" ? 1 : 0.1;

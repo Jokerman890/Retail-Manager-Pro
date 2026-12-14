@@ -3,6 +3,10 @@
 All notable changes to the Rechner Pro mobile application are documented here.
 The project follows Semantic Versioning.
 
+## [Unreleased]
+
+- Update SDK 57 dependencies and align Expo Router native peers.
+
 ## [0.1.0] - 2026-07-30
 
 ### Added

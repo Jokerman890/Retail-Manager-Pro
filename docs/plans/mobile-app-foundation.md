@@ -111,6 +111,24 @@ Evidence collected on 2026-07-30 from the repository root:
 | Browser warning/error console | Empty |
 | JSON/TOML and version consistency check | Passed; both release versions are `0.1.0` |
 
+### SDK 57 dependency review — 2026-12-14
+
+Updated the SDK 57 patch versions and pinned compatible Reanimated and Worklets
+peers. This maintenance change does not add routes or change business logic.
+
+- Clean installation, TypeScript, four calculator tests and 21/21 Expo Doctor
+  checks passed locally. The separate online `expo install --check` request
+  timed out at the proxy. The offline check passed; the installed versions and
+  lockfile also match the local SDK 57.0.34 compatibility table.
+- Static web export and both Android and iOS JavaScript bundle exports passed.
+  Metro returned the Expo Go manifest and bundle for each platform (HTTP 200).
+- Chromium at 390 × 844: opened the calculator from the dashboard, checked
+  `7 + 3 = 10`, division by zero, recovery on the next digit and Back. No
+  browser console warnings or errors were recorded.
+- Native acceptance remains open. Run the same steps in Expo Go on a compatible
+  Android device or emulator and inspect Metro and device logs before marking
+  the foundation complete. Neither the exports nor the browser run prove this.
+
 ## Rollback and migration
 
 The mobile application is isolated under `apps/mobile/`. Removing that

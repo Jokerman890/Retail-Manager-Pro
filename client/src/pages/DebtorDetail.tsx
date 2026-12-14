@@ -52,10 +52,10 @@ export default function DebtorDetail() {
       return;
     }
 
-    const quantity = parseInt(formData.quantity, 10);
-    const unitPrice = parseFloat(formData.unitPrice);
+    const quantity = Number(formData.quantity.replace(",", "."));
+    const unitPrice = Number(formData.unitPrice.replace(",", "."));
 
-    if (isNaN(quantity) || isNaN(unitPrice) || quantity <= 0 || unitPrice < 0) {
+    if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice) || !Number.isSafeInteger(Math.round(quantity * unitPrice * 100)) || quantity <= 0 || unitPrice < 0) {
       toast({ title: "Fehler", description: "Ungültige Eingabe.", variant: "destructive" });
       return;
     }
@@ -73,7 +73,13 @@ export default function DebtorDetail() {
     toast({ title: "Erfolg", description: "Artikel hinzugefügt." });
   };
 
+  const canRemoveItem = (item: (typeof debtor.items)[number]) =>
+    item.manual && !item.paid && !debtor.payments.some(p => p.status === "completed") &&
+    Math.round(debtor.balance * 100) >= Math.round(item.totalPrice * 100);
+
   const handleRemoveItem = (itemId: string) => {
+    const item = debtor.items.find(candidate => candidate.id === itemId);
+    if (!item || !canRemoveItem(item)) return;
     dispatch({ type: "REMOVE_DEBT_ITEM", debtorId: debtorId as string, itemId });
     toast({ title: "Gelöscht", description: "Artikel entfernt." });
   };
@@ -314,6 +320,8 @@ export default function DebtorDetail() {
                         size="icon" 
                         variant="ghost" 
                         className="h-10 w-10 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                        disabled={!canRemoveItem(item)}
+                        aria-label="Manuellen Posten entfernen"
                         onClick={() => handleRemoveItem(item.id)}
                       >
                         <Trash2 className="h-5 w-5" />

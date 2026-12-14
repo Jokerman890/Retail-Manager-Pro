@@ -1,14 +1,14 @@
 import { Layout } from "@/components/Layout";
-import { useStore, Product } from "@/lib/store";
+import { newRecordId, useStore, Product } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { ShoppingCart, Plus, Minus, Search, Trash2, CreditCard, Banknote, FileText, Calculator, CheckCircle2, X, ChevronRight, Printer, Check } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -73,7 +73,6 @@ export default function POS() {
 
   // Receipt State
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
-  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   
   // Warning State for Dispensing Limit
   const [isWarningOpen, setIsWarningOpen] = useState(false);
@@ -146,6 +145,7 @@ export default function POS() {
 
   const handleCheckout = () => {
     if (state.cart.length === 0) return;
+    const saleId = newRecordId("s");
     
     if (paymentMethod === "Bar") {
       if (isNaN(receivedAmount) || receivedAmount < total) {
@@ -153,7 +153,7 @@ export default function POS() {
         return;
       }
       dispatch({ 
-        type: "CHECKOUT", 
+        type: "CHECKOUT", saleId,
         paymentMethod: "Bar",
         barAmount: total,
         discount: discountPercent
@@ -201,15 +201,15 @@ export default function POS() {
       let debtorId = existingDebtor?.id;
       
       if (!debtorId) {
-        debtorId = `d_${Date.now()}`;
+        debtorId = newRecordId("d");
         dispatch({
-          type: "ADD_DEBTOR",
+          type: "ADD_DEBTOR", id: debtorId,
           name: debtName.trim()
         });
       }
 
       dispatch({ 
-        type: "CHECKOUT", 
+        type: "CHECKOUT", saleId,
         paymentMethod: "Schulden",
         barAmount: 0,
         debtAmount: total,
@@ -217,26 +217,10 @@ export default function POS() {
         discount: discountPercent
       });
       
-      // Add the debt to the debtor
-      // Wait a tick for the sale to be processed to get the saleId
-      setTimeout(() => {
-        const sales = JSON.parse(localStorage.getItem('rechner_pro_state_v1') || '{}').sales || [];
-        if (sales.length > 0) {
-          const lastSale = sales[sales.length - 1];
-          dispatch({
-            type: "ADD_DEBT",
-            debtorId: debtorId!,
-            amount: total,
-            note: `Verkauf ${lastSale.id.split('_')[1].substring(0, 6)}`,
-            saleId: lastSale.id
-          });
-        }
-      }, 50);
-
     } else {
       dispatch({ 
-        type: "CHECKOUT", 
-        paymentMethod: "Rechnung", // mapping Karte to what store expects
+        type: "CHECKOUT", saleId,
+        paymentMethod: "Karte",
         barAmount: 0,
         discount: discountPercent
       });
@@ -248,21 +232,10 @@ export default function POS() {
     setPaymentMethod("Bar");
     setIsCheckoutOpen(false);
     
-    // We assume the last sale in state is the one we just created
-    // A slight delay ensures state has updated
-    setTimeout(() => {
-      const sales = JSON.parse(localStorage.getItem('rechner_pro_state_v1') || '{}').sales || [];
-      if (sales.length > 0) {
-        setLastSaleId(sales[sales.length - 1].id);
-        setIsReceiptOpen(true);
-      } else {
-        toast({
-          title: "Zahlung erfolgreich!",
-          description: `Betrag: €${total.toFixed(2)} wurde gebucht.`,
-        });
-      }
-    }, 100);
+    setLastSaleId(saleId);
   };
+
+  const receiptSale = state.sales.find(sale => sale.id === lastSaleId);
 
   const addQuickAmount = (amount: number) => {
     setBarAmount((prev) => {
@@ -690,8 +663,8 @@ export default function POS() {
         <DialogContent className="max-w-[600px] w-[95vw] rounded-[48px] glass-lg border-white/10 p-1 shadow-2xl bg-black/80 backdrop-blur-3xl [&>button]:hidden">
           <div className="p-8 pb-4 flex justify-between items-start">
             <div>
-              <h2 className="text-gray-400 font-bold uppercase tracking-widest mb-1 text-sm">Zu Zahlen</h2>
-              <div className="text-6xl font-black text-white tracking-tighter">€{total.toFixed(2)}</div>
+              <DialogTitle className="text-gray-400 font-bold uppercase tracking-widest mb-1 text-sm">Zu Zahlen</DialogTitle>
+              <DialogDescription className="text-6xl font-black text-white tracking-tighter">€{total.toFixed(2)}</DialogDescription>
             </div>
             <DialogClose asChild>
               <Button size="icon" variant="ghost" className="h-12 w-12 rounded-full glass border-white/10 text-white hover:bg-white/10">
@@ -859,25 +832,25 @@ export default function POS() {
       </Dialog>
 
       {/* Receipt Modal */}
-      <Dialog open={isReceiptOpen} onOpenChange={setIsReceiptOpen}>
+      <Dialog open={!!receiptSale} onOpenChange={open => { if (!open) setLastSaleId(null); }}>
         <DialogContent className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
           <div className="bg-white text-black p-6 font-mono text-sm relative">
             {/* Logo/Header */}
             <div className="text-center mb-6 border-b-2 border-black border-dashed pb-4">
-              <h2 className="text-2xl font-black uppercase tracking-widest">Rechner Pro</h2>
+              <DialogTitle className="text-2xl font-black uppercase tracking-widest">Rechner Pro</DialogTitle>
               <p className="text-xs mt-1">Musterstr. 123, 12345 Berlin</p>
               <p className="text-xs">Steuer-Nr: 123/456/789</p>
             </div>
             
             {/* Meta */}
-            <div className="flex justify-between mb-4 text-xs font-bold">
-              <span>Beleg: {lastSaleId?.split('_')[1]?.substring(0, 6)}</span>
-              <span>{new Date().toLocaleDateString('de-DE')} {new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'})}</span>
+            <div className="flex flex-wrap justify-between mb-4 text-xs font-bold">
+              <DialogDescription className="break-all text-xs text-black">Beleg: {receiptSale?.id}</DialogDescription>
+              <span>{receiptSale && new Date(receiptSale.date).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}</span>
             </div>
 
             {/* Items */}
             <div className="space-y-2 mb-4 border-b-2 border-black border-dashed pb-4">
-              {state.sales.find(s => s.id === lastSaleId)?.items.map((item, idx) => (
+              {receiptSale?.items.map((item, idx) => (
                 <div key={idx} className="flex justify-between">
                   <div className="flex-1">
                     <div className="font-bold">{item.product.name}</div>
@@ -894,27 +867,27 @@ export default function POS() {
 
             {/* Totals */}
             <div className="space-y-1 mb-6 border-b-2 border-black border-dashed pb-4">
-              {state.sales.find(s => s.id === lastSaleId)?.discount ? (
+              {receiptSale?.discount ? (
                 <>
                   <div className="flex justify-between">
                     <span>Zwischensumme</span>
-                    <span>€{state.sales.find(s => s.id === lastSaleId)?.subtotal.toFixed(2)}</span>
+                    <span>€{receiptSale.subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-red-600">
-                    <span>Rabatt ({state.sales.find(s => s.id === lastSaleId)?.discount}%)</span>
-                    <span>-€{((state.sales.find(s => s.id === lastSaleId)?.subtotal || 0) * ((state.sales.find(s => s.id === lastSaleId)?.discount || 0)/100)).toFixed(2)}</span>
+                    <span>Rabatt ({receiptSale.discount}%)</span>
+                    <span>-€{(receiptSale.subtotal - receiptSale.total).toFixed(2)}</span>
                   </div>
                 </>
               ) : null}
               <div className="flex justify-between text-lg font-black pt-2">
                 <span>GESAMT</span>
-                <span>€{state.sales.find(s => s.id === lastSaleId)?.total.toFixed(2)}</span>
+                <span>€{receiptSale?.total.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Payment Method */}
             <div className="text-center text-xs font-bold mb-4">
-              <p>Zahlungsart: {state.sales.find(s => s.id === lastSaleId)?.paymentMethod}</p>
+              <p>Zahlungsart: {receiptSale?.paymentMethod}</p>
               <p className="mt-4 italic">Vielen Dank für deinen Einkauf!</p>
             </div>
             
@@ -928,7 +901,7 @@ export default function POS() {
               className="h-12 rounded-xl font-bold bg-white text-black hover:bg-gray-200 shadow-xl"
               onClick={() => {
                 toast({ title: "Druckauftrag gesendet", description: "Der Beleg wird gedruckt." });
-                setIsReceiptOpen(false);
+                setLastSaleId(null);
               }}
             >
               <Printer className="mr-2 h-5 w-5" />
@@ -936,7 +909,7 @@ export default function POS() {
             </Button>
             <Button 
               className="h-12 rounded-xl font-bold bg-primary hover:bg-primary/90 text-white shadow-xl border-none"
-              onClick={() => setIsReceiptOpen(false)}
+              onClick={() => setLastSaleId(null)}
             >
               <Check className="mr-2 h-5 w-5" />
               Fertig

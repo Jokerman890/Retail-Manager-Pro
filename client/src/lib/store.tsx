@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useReducer, ReactNode, useEffect } from "react";
 
+export function newRecordId(prefix: "s" | "d" | "di"): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return prefix + "_" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
 export type Product = {
   id: string;
   name: string;
@@ -25,6 +30,8 @@ export type DebtItem = {
   unitPrice: number;
   totalPrice: number;
   paid: boolean;
+  manual?: boolean;
+  saleId?: string;
 };
 
 export type DebtPayment = {
@@ -57,7 +64,7 @@ export type Sale = {
   status: "completed" | "cancelled";
 };
 
-export type AuditType = "SALE" | "CANCEL_SALE" | "ADD_DEBT" | "PAY_DEBT" | "CANCEL_PAYMENT" | "ADD_PRODUCT" | "EDIT_PRODUCT" | "DELETE_PRODUCT" | "WITHDRAWAL" | "STOCK_CORRECTION";
+export type AuditType = "SALE" | "CANCEL_SALE" | "ADD_DEBT" | "PAY_DEBT" | "CANCEL_PAYMENT" | "ADD_PRODUCT" | "EDIT_PRODUCT" | "DELETE_PRODUCT" | "WITHDRAWAL" | "STOCK_CORRECTION" | "REMOVE_DEBT_ITEM" | "DAILY_CLOSING";
 
 export type AuditEntry = {
   id: string;
@@ -110,11 +117,13 @@ export type Action =
   | { type: "REMOVE_FROM_CART"; productId: string; amount?: number }
   | { type: "SET_CART_QUANTITY"; productId: string; quantity: number }
   | { type: "CLEAR_CART" }
-  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; debtorId?: string; barAmount?: number; debtAmount?: number; discount?: number }
+  | { type: "CHECKOUT"; paymentMethod: Sale["paymentMethod"]; saleId?: string; debtorId?: string; barAmount?: number; debtAmount?: number; discount?: number }
   | { type: "CANCEL_SALE"; saleId: string; reason?: string }
   | { type: "UPDATE_INVENTORY"; productId: string; newStock: number; reason?: string }
   | { type: "WITHDRAWAL"; productId: string; quantity: number; note: string }
-  | { type: "ADD_DEBTOR"; name: string; phone?: string }
+  | { type: "ADD_DEBTOR"; id?: string; name: string; phone?: string }
+  | { type: "ADD_DEBT_ITEM"; debtorId: string; productName: string; quantity: number; unitPrice: number }
+  | { type: "REMOVE_DEBT_ITEM"; debtorId: string; itemId: string }
   | { type: "DELETE_DEBTOR"; id: string }
   | { type: "PAY_DEBT"; debtorId: string; amount: number }
   | { type: "CANCEL_PAYMENT"; debtorId: string; paymentId: string; reason?: string }
@@ -192,7 +201,7 @@ function createAudit(type: AuditType, refId: string, details: string): AuditEntr
   };
 }
 
-function reducer(state: State, action: Action): State {
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "ADD_TO_CART": {
       if (action.amount !== undefined && action.amount <= 0) return state; // Format check
@@ -250,14 +259,15 @@ function reducer(state: State, action: Action): State {
     case "CHECKOUT": {
       if (state.cart.length === 0) return state;
       if (action.paymentMethod === "Offen" || action.paymentMethod === "Schulden") {
-        if (!action.debtorId) return state; // Ensure customer is present
+        if (!state.debtors.some(d => d.id === action.debtorId)) return state;
       }
       
       const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
       const discountPercent = action.discount || 0;
       const total = subtotal * (1 - (discountPercent / 100));
       
-      const newSaleId = `s_${Date.now()}`;
+      const newSaleId = action.saleId ?? newRecordId("s");
+      if (state.sales.some(sale => sale.id === newSaleId)) return state;
       const newSale: Sale = {
         id: newSaleId,
         items: [...state.cart],
@@ -293,7 +303,8 @@ function reducer(state: State, action: Action): State {
                 items: [
                   ...d.items,
                   ...state.cart.map((cartItem, idx) => ({
-                    id: `di_${Date.now()}_${idx}`,
+                    id: `di_${newSaleId}_${idx}`,
+                    saleId: newSaleId,
                     date: new Date().toISOString(),
                     productName: cartItem.product.name,
                     quantity: cartItem.quantity,
@@ -398,7 +409,7 @@ function reducer(state: State, action: Action): State {
 
     case "ADD_DEBTOR": {
       const newDebtor: Debtor = {
-        id: `d_${Date.now()}`,
+        id: action.id ?? newRecordId("d"),
         name: action.name,
         phone: action.phone,
         balance: 0,
@@ -408,6 +419,43 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         debtors: [...state.debtors, newDebtor]
+      };
+    }
+
+    case "ADD_DEBT_ITEM": {
+      const debtor = state.debtors.find(d => d.id === action.debtorId);
+      const productName = action.productName.trim();
+      const cents = Math.round(action.quantity * action.unitPrice * 100);
+      if (!debtor || !productName || !Number.isFinite(action.quantity) ||
+          action.quantity <= 0 || !Number.isFinite(action.unitPrice) ||
+          action.unitPrice < 0 || !Number.isSafeInteger(cents)) return state;
+      const item: DebtItem = {
+        id: newRecordId("di"), date: new Date().toISOString(),
+        productName, quantity: action.quantity, unitPrice: action.unitPrice,
+        totalPrice: cents / 100, paid: false, manual: true,
+      };
+      return {
+        ...state,
+        debtors: state.debtors.map(d => d.id === debtor.id ? {
+          ...d, items: [...d.items, item], balance: (Math.round(d.balance * 100) + cents) / 100,
+        } : d),
+        auditLog: [...state.auditLog, createAudit("ADD_DEBT", item.id, `Manueller Posten für ${debtor.id}: €${item.totalPrice.toFixed(2)}`)],
+      };
+    }
+
+    case "REMOVE_DEBT_ITEM": {
+      const debtor = state.debtors.find(d => d.id === action.debtorId);
+      const item = debtor?.items.find(i => i.id === action.itemId);
+      if (!debtor || !item?.manual || item.paid ||
+          debtor.payments.some(p => p.status === "completed") ||
+          Math.round(debtor.balance * 100) < Math.round(item.totalPrice * 100)) return state;
+      return {
+        ...state,
+        debtors: state.debtors.map(d => d.id === debtor.id ? {
+          ...d, items: d.items.filter(i => i.id !== item.id),
+          balance: (Math.round(d.balance * 100) - Math.round(item.totalPrice * 100)) / 100,
+        } : d),
+        auditLog: [...state.auditLog, createAudit("REMOVE_DEBT_ITEM", item.id, `Manueller Posten für ${debtor.id} entfernt: €${item.totalPrice.toFixed(2)}`)],
       };
     }
 
@@ -537,19 +585,13 @@ function reducer(state: State, action: Action): State {
         salesCount: action.salesCount
       };
       
-      const newAuditLog: AuditEntry = {
-        id: `a_${Date.now()}`,
-        date: new Date().toISOString(),
-        type: "STOCK_CORRECTION", // Using an existing type for now or we could add DAILY_CLOSING to AuditType
-        user: "System",
-        details: `Tagesabschluss: Ist: €${action.actualCash.toFixed(2)} | Soll: €${action.expectedCash.toFixed(2)} | Diff: €${action.difference.toFixed(2)}`,
-        data: closing
-      };
+      const audit = createAudit("DAILY_CLOSING", closing.id,
+        `Tagesabschluss: Ist: €${closing.actualCash.toFixed(2)} | Soll: €${closing.expectedCash.toFixed(2)} | Diff: €${closing.difference.toFixed(2)}`);
 
       return {
         ...state,
         dailyClosings: [...(state.dailyClosings || []), closing],
-        auditLog: [newAuditLog, ...state.auditLog]
+        auditLog: [audit, ...state.auditLog]
       };
     }
 

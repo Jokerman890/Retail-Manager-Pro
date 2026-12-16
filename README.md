@@ -8,7 +8,7 @@ Die Applikation ist als Frontend-MVP (Minimum Viable Product) konzipiert und spe
 - **Kassensystem (POS):** Optimiert für Gramm-Verkäufe mit Schnelleingabe-Buttons.
 - **Rabatt-System:** Prozentuale Rabatte direkt an der Kasse anwenden.
 - **Zahlungsarten:** Bar, Karte und Offen (auf Rechnung / Schulden).
-- **Quittungen / Belege:** Automatischer Kassenbon nach jedem Verkauf mit Druck-Simulation.
+- **Quittungen / Belege:** Automatischer Kassenbon nach jedem Verkauf mit Browser-Druckdialog.
 - **Kunden- & Schuldenverwaltung:** Kunden anlegen, Verkäufe zuweisen und Zahlungen/Schulden über WhatsApp anmahnen.
 - **Abgabelimit-Warnung:** Optionale Prüfung auf das gesetzliche Tageslimit (z.B. 25g pro Kunde).
 - **Tagesabschluss (Kassensturz):** Z-Bon Generierung mit Berechnung der Kassendifferenz (Soll vs. Ist).
@@ -29,7 +29,7 @@ Die Applikation ist als Frontend-MVP (Minimum Viable Product) konzipiert und spe
 
 ## Versionierung
 
-Aktuelle Version: v1.1.0
+Web-Version [1.1.1](docs/releases/1.1.1.md) · [Änderungsprotokoll](CHANGELOG.md)
 
 ### Changelog v1.1.0
 - Hinzugefügt: Kassenbon/Quittungs-Ansicht nach Verkaufsabschluss
@@ -41,3 +41,27 @@ Aktuelle Version: v1.1.0
 - Hinzugefügt: WhatsApp Integration für Zahlungserinnerungen bei Kunden
 
 Alle Daten werden im LocalStorage unter dem Key `rechner_pro_state_v1` gespeichert.
+
+## Web lokal prüfen
+
+Linux, Node 24.24.0, npm 11.21.3 und Python 3.12 verwenden. In einem frischen Checkout ausführen.
+
+```bash
+set -e
+npm ci --ignore-scripts --no-audit --no-fund
+npm ls --all
+npm run check
+npm test
+NODE_ENV=production npm run build
+venv=$(mktemp -d)
+python3 -m venv "$venv"
+source "$venv/bin/activate"
+pip install playwright==1.62.0
+python -m playwright install chromium
+python tests/web_smoke.py
+npm audit --omit=dev
+npm audit
+npm sbom --sbom-format cyclonedx > "$venv/retail-sbom.json"
+```
+
+Der Browserlauf startet den gebauten Server kurzzeitig auf einem freien Port. In einer isolierten Testumgebung ausführen. Für vorhandenes Chromium kann CHROMIUM_PATH gesetzt werden. Der Test nutzt ein temporäres Profil und synthetische Daten. Der Druckdialog wird simuliert und das Drucklayout im Browser gerendert.

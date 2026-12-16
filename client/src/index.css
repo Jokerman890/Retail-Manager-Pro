@@ -433,3 +433,21 @@
 .ios-push-back {
   animation: pushBack 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@media print {
+  body:has([data-receipt]) > :not([data-receipt]),
+  [data-receipt] > :not(:first-child) { display: none !important; }
+  body:has([data-receipt]), [data-receipt] {
+    background: white !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  [data-receipt] {
+    position: static !important;
+    display: block !important;
+    transform: none !important;
+    translate: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+}

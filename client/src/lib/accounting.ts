@@ -40,7 +40,7 @@ export function cancellationBlock(state: State, sale: Sale): string | undefined 
   const matches = state.debtors.filter(d => d.id === sale.debtorId);
   const d = matches[0];
   if (matches.length !== 1 || !d.items || !d.payments) return "Kundenkonto unklar.";
-  if (d.payments.some(p => p.status !== "cancelled")) return "Zahlungen zuerst zuordnen oder stornieren.";
+  if (d.payments.some(p => p.status !== "cancelled")) return "Offene Zuordnung der Zahlungen. Bitte den Zahlungsverlauf beim Kunden prüfen.";
   const linked = d.items.filter(i => i.saleId === sale.id);
   const amount = cents(sale.debtAmount ?? sale.total);
   if (amount + cents(sale.barAmount ?? 0) !== cents(sale.total) ||

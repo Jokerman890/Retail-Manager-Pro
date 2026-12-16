@@ -20,6 +20,7 @@ try:
     else:
         raise RuntimeError("Server startup failed")
     with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
+        decline=[False]
         def open_page():
             ctx = pw.chromium.launch_persistent_context(profile, headless=True,
                 executable_path=os.environ.get("CHROMIUM_PATH"), timezone_id="Europe/Berlin",
@@ -30,7 +31,7 @@ try:
             page.set_default_timeout(6500)
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
-            page.on("dialog",lambda d: d.accept())
+            page.on("dialog",lambda d: d.dismiss() if decline[0] else d.accept())
             page.add_init_script("window.print=()=>window.printed=true")
             return ctx,page
         ctx,p=open_page()
@@ -128,6 +129,26 @@ try:
         assert notices and "Zahlungen" in notices[-1]
         assert state()["sales"][1]["status"]=="completed" and state()["products"][0]["stock"]==3
         print("manual item, decimal comma, overpayment, payment and cancellation guard OK")
+        p.goto(base+"/debtor/"+state()["debtors"][0]["id"])
+        decline[0]=True
+        button("Zahlung stornieren").click()
+        assert state()["debtors"][0]["balance"]==15
+        decline[0]=False
+        button("Zahlung stornieren").click()
+        expect(button("Zahlung stornieren")).to_have_count(0)
+        p.wait_for_function("k=>JSON.parse(localStorage.getItem(k)).debtors[0].balance===18",arg=key)
+        restored=state()
+        assert restored["products"][0]["stock"]==3
+        payment=restored["debtors"][0]["payments"][0]
+        assert payment["status"]=="cancelled"
+        assert [x["refId"] for x in restored["auditLog"] if x["type"]=="CANCEL_PAYMENT"]==[payment["id"]]
+        p.goto(base+"/traceability")
+        button("Stornieren").first.click()
+        p.wait_for_function("k=>JSON.parse(localStorage.getItem(k)).sales[1].status==='cancelled'",arg=key)
+        p.reload()
+        expect(button("Stornieren")).to_have_count(2)
+        assert state()["debtors"][0]["balance"]==10 and state()["products"][0]["stock"]==4
+        print("payment reversal dismissed, confirmed, audited; credit reversal after reload OK")
         assert not errors,errors
         print("new and existing customer, reversal, persistence, console OK")
         ctx.close()

@@ -512,7 +512,8 @@ export function reducer(state: State, action: Action): State {
       const debtor = state.debtors.find(d => d.id === action.debtorId);
       if (!debtor) return state;
       const payment = debtor.payments.find(p => p.id === action.paymentId);
-      if (!payment || payment.status !== "completed" || !(payment.amount > 0) ||
+      if (!payment || !payment.id || state.debtors.filter(d => d.id === debtor.id).length !== 1 ||
+          payment.status !== "completed" || !(payment.amount > 0) ||
           !Number.isSafeInteger(toCents(debtor.balance) + toCents(payment.amount)) ||
           debtor.payments.filter(p => p.id === payment.id).length !== 1) return state;
 

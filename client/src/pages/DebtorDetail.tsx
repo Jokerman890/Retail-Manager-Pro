@@ -1,4 +1,4 @@
-import { parseDecimal, validPayment } from "@/lib/accounting";
+import { parseDecimal, validPayment, cents } from "@/lib/accounting";
 import { useRoute, useLocation } from "wouter";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -95,6 +95,21 @@ export default function DebtorDetail() {
     setPayAmount("");
     setIsPayOpen(false);
     toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });
+  };
+
+  const handleCancelPayment = (paymentId: string) => {
+    const matches = debtor.payments.filter(p => p.id === paymentId);
+    const payment = matches[0];
+    if (!paymentId || matches.length !== 1 || payment.status !== "completed" ||
+        !(payment.amount > 0) || !Number.isSafeInteger(cents(debtor.balance) + cents(payment.amount)) ||
+        state.debtors.filter(d => d.id === debtor.id).length !== 1) {
+      toast({ title: "Zahlung nicht eindeutig. Bitte Buchung prüfen.", variant: "destructive" });
+      return;
+    }
+    const amount = payment.amount.toLocaleString("de-DE", {style: "currency", currency: "EUR"});
+    const when = new Date(payment.date).toLocaleString("de-DE");
+    if (!window.confirm(`Zahlung über ${amount} vom ${when} für ${debtor.name} stornieren? Der offene Betrag steigt um ${amount}. Der Lagerbestand bleibt unverändert.`)) return;
+    dispatch({ type: "CANCEL_PAYMENT", debtorId: debtor.id, paymentId });
   };
 
   const handleWhatsApp = () => {
@@ -355,7 +370,17 @@ export default function DebtorDetail() {
                         </div>
                       </div>
                     </div>
-                    <span className="font-black text-emerald-400 text-lg">{payment.status === "cancelled" ? "" : "+"}€{payment.amount.toFixed(2)}</span>
+                    <div className="flex flex-col items-end">
+                      <span className={payment.status === "completed" ? "font-bold text-emerald-400" : "text-gray-400 line-through"}>
+                        €{payment.amount.toFixed(2)}
+                      </span>
+                      {payment.status === "completed" && (
+                        <Button type="button" size="sm" variant="ghost" className="text-red-400 px-1"
+                          onClick={() => handleCancelPayment(payment.id)}>
+                          Zahlung stornieren
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

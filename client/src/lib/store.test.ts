@@ -168,3 +168,13 @@ test("reversal of a basket restores every SKU and no other account", () => {
   assert.deepEqual(c.products,basket.products);
   assert.deepEqual(c.debtors,basket.debtors);
 });
+
+test("ambiguous payment or customer IDs block payment cancellation", () => {
+  const s = reducer(credit(), {type:"PAY_DEBT", debtorId:"d", amount:3});
+  const d = s.debtors[0], payment = d.payments[0];
+  const action = {type:"CANCEL_PAYMENT",debtorId:"d",paymentId:payment.id} as const;
+  for (const debtors of [[d,d],[{...d,payments:[payment,payment]}]]) {
+    const invalid = {...s,debtors};
+    assert.equal(reducer(invalid,action),invalid);
+  }
+});

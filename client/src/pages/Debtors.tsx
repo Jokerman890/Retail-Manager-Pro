@@ -1,3 +1,4 @@
+import { parseDecimal, validPayment } from "@/lib/accounting";
 import { Layout } from "@/components/Layout";
 import { useStore } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,18 +44,26 @@ export default function Debtors() {
   };
 
   const handleDeleteDebtor = (id: string) => {
+    const d = state.debtors.find(d => d.id === id);
+    if (!d || d.balance || d.items.length || d.payments.length) {
+      toast({title:"Kunden mit Buchungen können nicht gelöscht werden.", variant:"destructive"});
+      return;
+    }
     dispatch({ type: "DELETE_DEBTOR", id });
     toast({ title: "Gelöscht", description: "Kunde entfernt." });
   };
 
   const handlePay = () => {
-    const amount = parseFloat(payAmount);
-    if (activeDebtor && !isNaN(amount) && amount > 0) {
-      dispatch({ type: "PAY_DEBT", debtorId: activeDebtor, amount });
-      setPayAmount("");
-      setActiveDebtor(null);
-      toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)} beglichen.` });
+    const amount = parseDecimal(payAmount);
+    const debtor = state.debtors.find(d => d.id === activeDebtor);
+    if (!debtor || !validPayment(debtor.balance, amount)) {
+      toast({title:"Ungültiger Betrag oder Überzahlung", variant:"destructive"});
+      return;
     }
+    dispatch({ type: "PAY_DEBT", debtorId: debtor.id, amount });
+    setPayAmount("");
+    setActiveDebtor(null);
+    toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)} beglichen.` });
   };
 
   // Mock statuses for the UI (since actual due dates aren't in the store yet)

@@ -1,12 +1,13 @@
-import Layout from "@/components/Layout";
+import { closingTotals, parseDecimal, cents } from "@/lib/accounting";
+import { Layout } from "@/components/Layout";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Calculator, Save, AlertCircle, RefreshCw } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export default function Closing() {
   const { state, dispatch } = useStore();
@@ -16,34 +17,19 @@ export default function Closing() {
   const [showZBon, setShowZBon] = useState(false);
   const [closingData, setClosingData] = useState<any>(null);
 
-  // We look at all sales today that were not cancelled
-  const today = new Date().toISOString().split('T')[0];
-  const todaySales = useMemo(() => {
-    return state.sales.filter(s => s.status !== 'cancelled' && s.date.startsWith(today));
-  }, [state.sales, today]);
-
-  // Calculations
-  const expectedCash = todaySales
-    .filter(s => s.paymentMethod === 'Bar')
-    .reduce((sum, sale) => sum + sale.total, 0);
-
-  const cardRevenue = todaySales
-    .filter(s => s.paymentMethod === 'Karte')
-    .reduce((sum, sale) => sum + sale.total, 0);
-    
-  const totalRevenue = todaySales.reduce((sum, sale) => sum + sale.total, 0);
-  
-  const parsedActualCash = parseFloat(actualCash || "0");
-  const difference = parsedActualCash - expectedCash;
+  const { todaySales, expectedCash, cardRevenue, totalRevenue } = closingTotals(state.sales);
+  const parsedActualCash = parseDecimal(actualCash || "0");
+  const difference = (cents(parsedActualCash) - cents(expectedCash)) / 100;
 
   const handleClosing = () => {
-    if (actualCash === "") {
+    if (!actualCash || parsedActualCash < 0 || cents(parsedActualCash) / 100 !== parsedActualCash) {
       toast({ title: "Fehler", description: "Bitte gezählten Barbestand eingeben.", variant: "destructive" });
       return;
     }
 
     dispatch({
       type: "ADD_DAILY_CLOSING",
+      cardRevenue,
       expectedCash,
       actualCash: parsedActualCash,
       difference,
@@ -154,11 +140,11 @@ export default function Closing() {
 
       {/* Z-Bon Dialog */}
       <Dialog open={showZBon} onOpenChange={setShowZBon}>
-        <DialogContent className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
+        <DialogContent data-receipt="true" className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
           <div className="bg-white text-black p-6 font-mono text-sm relative">
             <div className="text-center mb-6 border-b-2 border-black border-dashed pb-4">
-              <h2 className="text-2xl font-black uppercase tracking-widest">Rechner Pro</h2>
-              <p className="text-xs mt-1">Tagesabschluss (Z-Bon)</p>
+              <DialogTitle className="text-2xl font-black uppercase tracking-widest">Rechner Pro</DialogTitle>
+              <DialogDescription className="text-xs mt-1">Tagesabschluss (Z-Bon)</DialogDescription>
             </div>
             
             {closingData && (
@@ -211,7 +197,7 @@ export default function Closing() {
           <div className="p-4 grid grid-cols-1 gap-3 bg-black/60">
             <Button 
               className="h-12 rounded-xl font-bold bg-primary hover:bg-primary/90 text-white shadow-xl border-none"
-              onClick={() => setShowZBon(false)}
+              onClick={() => { window.print(); setShowZBon(false); }}
             >
               Drucken & Schließen
             </Button>

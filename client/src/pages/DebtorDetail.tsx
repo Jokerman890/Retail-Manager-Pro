@@ -1,3 +1,4 @@
+import { parseDecimal, validPayment, cents } from "@/lib/accounting";
 import { useRoute, useLocation } from "wouter";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -52,10 +53,10 @@ export default function DebtorDetail() {
       return;
     }
 
-    const quantity = parseInt(formData.quantity, 10);
-    const unitPrice = parseFloat(formData.unitPrice);
+    const quantity = parseDecimal(formData.quantity);
+    const unitPrice = parseDecimal(formData.unitPrice);
 
-    if (isNaN(quantity) || isNaN(unitPrice) || quantity <= 0 || unitPrice < 0) {
+    if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice) || !Number.isSafeInteger(Math.round(quantity * unitPrice * 100)) || quantity <= 0 || unitPrice < 0) {
       toast({ title: "Fehler", description: "Ungültige Eingabe.", variant: "destructive" });
       return;
     }
@@ -73,19 +74,42 @@ export default function DebtorDetail() {
     toast({ title: "Erfolg", description: "Artikel hinzugefügt." });
   };
 
+  const canRemoveItem = (item: (typeof debtor.items)[number]) =>
+    item.manual && !item.paid && !debtor.payments.some(p => p.status === "completed") &&
+    Math.round(debtor.balance * 100) >= Math.round(item.totalPrice * 100);
+
   const handleRemoveItem = (itemId: string) => {
+    const item = debtor.items.find(candidate => candidate.id === itemId);
+    if (!item || !canRemoveItem(item)) return;
     dispatch({ type: "REMOVE_DEBT_ITEM", debtorId: debtorId as string, itemId });
     toast({ title: "Gelöscht", description: "Artikel entfernt." });
   };
 
   const handlePay = () => {
-    const amount = parseFloat(payAmount);
-    if (!isNaN(amount) && amount > 0) {
-      dispatch({ type: "PAY_DEBT", debtorId: debtorId as string, amount });
-      setPayAmount("");
-      setIsPayOpen(false);
-      toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });
+    const amount = parseDecimal(payAmount);
+    if (!validPayment(debtor.balance, amount)) {
+      toast({ title: "Ungültiger Betrag oder Überzahlung", variant: "destructive" });
+      return;
     }
+    dispatch({ type: "PAY_DEBT", debtorId: debtor.id, amount });
+    setPayAmount("");
+    setIsPayOpen(false);
+    toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });
+  };
+
+  const handleCancelPayment = (paymentId: string) => {
+    const matches = debtor.payments.filter(p => p.id === paymentId);
+    const payment = matches[0];
+    if (!paymentId || matches.length !== 1 || payment.status !== "completed" ||
+        !(payment.amount > 0) || !Number.isSafeInteger(cents(debtor.balance) + cents(payment.amount)) ||
+        state.debtors.filter(d => d.id === debtor.id).length !== 1) {
+      toast({ title: "Zahlung nicht eindeutig. Bitte Buchung prüfen.", variant: "destructive" });
+      return;
+    }
+    const amount = payment.amount.toLocaleString("de-DE", {style: "currency", currency: "EUR"});
+    const when = new Date(payment.date).toLocaleString("de-DE");
+    if (!window.confirm(`Zahlung über ${amount} vom ${when} für ${debtor.name} stornieren? Der offene Betrag steigt um ${amount}. Der Lagerbestand bleibt unverändert.`)) return;
+    dispatch({ type: "CANCEL_PAYMENT", debtorId: debtor.id, paymentId });
   };
 
   const handleWhatsApp = () => {
@@ -108,7 +132,8 @@ export default function DebtorDetail() {
     window.open(`https://wa.me/${phoneStr}?text=${text}`, '_blank');
   };
 
-  const totalPaid = debtor.payments.reduce((sum, p) => sum + p.amount, 0);
+  const completed = debtor.payments.filter(p => p.status === "completed");
+  const totalPaid = completed.reduce((sum, p) => sum + p.amount, 0);
   const initialAmount = debtor.balance + totalPaid;
 
   // Mock status for UI
@@ -203,7 +228,7 @@ export default function DebtorDetail() {
                   €{totalPaid.toFixed(2)}
                 </div>
                 <div className="text-[11px] text-gray-500 mt-2 font-medium">
-                  in {debtor.payments.length} Zahlung{debtor.payments.length !== 1 ? 'en' : ''}
+                  in {completed.length} Zahlung{completed.length !== 1 ? 'en' : ''}
                 </div>
               </CardContent>
             </Card>
@@ -260,7 +285,7 @@ export default function DebtorDetail() {
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Menge</label>
                         <Input 
-                          type="number"
+                          type="text" inputMode="decimal"
                           placeholder="1"
                           value={formData.quantity}
                           onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
@@ -270,7 +295,7 @@ export default function DebtorDetail() {
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Preis/Stk</label>
                         <Input 
-                          type="number"
+                          type="text" inputMode="decimal"
                           placeholder="0.00"
                           step="0.01"
                           value={formData.unitPrice}
@@ -314,6 +339,8 @@ export default function DebtorDetail() {
                         size="icon" 
                         variant="ghost" 
                         className="h-10 w-10 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                        disabled={!canRemoveItem(item)}
+                        aria-label="Manuellen Posten entfernen"
                         onClick={() => handleRemoveItem(item.id)}
                       >
                         <Trash2 className="h-5 w-5" />
@@ -337,13 +364,23 @@ export default function DebtorDetail() {
                         <TrendingUp className="w-5 h-5 text-emerald-400" />
                       </div>
                       <div>
-                        <div className="text-base font-bold text-white mb-0.5">Zahlung</div>
+                        <div className="text-base font-bold text-white mb-0.5">{payment.status === "cancelled" ? "Storniert" : "Zahlung"}</div>
                         <div className="text-xs text-gray-400 font-medium">
                           {new Date(payment.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                         </div>
                       </div>
                     </div>
-                    <span className="font-black text-emerald-400 text-lg">+€{payment.amount.toFixed(2)}</span>
+                    <div className="flex flex-col items-end">
+                      <span className={payment.status === "completed" ? "font-bold text-emerald-400" : "text-gray-400 line-through"}>
+                        €{payment.amount.toFixed(2)}
+                      </span>
+                      {payment.status === "completed" && (
+                        <Button type="button" size="sm" variant="ghost" className="text-red-400 px-1"
+                          onClick={() => handleCancelPayment(payment.id)}>
+                          Zahlung stornieren
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -377,7 +414,7 @@ export default function DebtorDetail() {
                     <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Zahlbetrag (€)</label>
                     <div className="flex gap-2">
                       <Input 
-                        type="number"
+                        type="text" inputMode="decimal"
                         step="0.01"
                         placeholder={debtor.balance.toFixed(2)}
                         value={payAmount}

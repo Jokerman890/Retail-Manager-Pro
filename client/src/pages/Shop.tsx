@@ -2,7 +2,7 @@ import { Layout } from "@/components/Layout";
 import { useStore, Product } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Search, ShoppingBag, Plus, Minus, CreditCard, ChevronRight, ShoppingCart, Package, Coffee, Wheat, Candy, Droplets, Cheese } from "lucide-react";
+import { Search, ShoppingBag, Plus, Minus, CreditCard, ChevronRight, ShoppingCart, Package, Coffee, Wheat, Candy, Droplets } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";

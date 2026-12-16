@@ -1,0 +1,54 @@
+name: Web
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Toolchain and tree
+        run: |
+          npm install -g npm@11.21.3 --ignore-scripts
+          node -v
+          npm -v
+          git rev-parse HEAD HEAD^{tree}
+          sha256sum package-lock.json
+      - name: Verify registry and install
+        run: |
+          node -e 'for(const p of Object.values(require("./package-lock.json").packages)) if(p.resolved && (!p.resolved.startsWith("https://registry.npmjs.org/") || !p.integrity)) throw Error(p.resolved)'
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+      - run: npm ls --all
+      - run: npm run check
+      - run: npm test
+      - name: Production build
+        run: |
+          NODE_ENV=production npm run build
+          test -s dist/index.cjs && test -s dist/public/index.html
+      - name: Chromium checkout and persistence
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tests/web_smoke.py
+      - name: SBOM
+        run: npm sbom --sbom-format cyclonedx > "$RUNNER_TEMP/sbom.json"
+      - name: Production audit
+        if: always()
+        run: npm audit --omit=dev --audit-level=low
+      - name: Full audit
+        if: always()
+        run: npm audit --audit-level=low

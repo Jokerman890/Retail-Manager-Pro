@@ -1,3 +1,4 @@
+import { cancellationBlock } from "@/lib/accounting";
 import { Layout } from "@/components/Layout";
 import { useStore, Sale, AuditEntry } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,7 +23,11 @@ export default function Traceability() {
   };
 
   const handleCancelSale = (saleId: string) => {
-    if (confirm("Möchten Sie diesen Verkauf wirklich stornieren? Der Lagerbestand wird wiederhergestellt.")) {
+    const sale = state.sales.find(s => s.id === saleId);
+    if (!sale) return;
+    const reason = cancellationBlock(state, sale);
+    if (reason) return alert(reason);
+    if (confirm("Möchten Sie diesen Verkauf wirklich stornieren? Lagerbestand und zugehörige offene Forderung werden korrigiert.")) {
       dispatch({ type: "CANCEL_SALE", saleId });
     }
   };

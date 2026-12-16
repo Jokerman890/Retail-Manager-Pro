@@ -1,3 +1,4 @@
+import { parseDecimal, validPayment } from "@/lib/accounting";
 import { useRoute, useLocation } from "wouter";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -52,8 +53,8 @@ export default function DebtorDetail() {
       return;
     }
 
-    const quantity = Number(formData.quantity.replace(",", "."));
-    const unitPrice = Number(formData.unitPrice.replace(",", "."));
+    const quantity = parseDecimal(formData.quantity);
+    const unitPrice = parseDecimal(formData.unitPrice);
 
     if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice) || !Number.isSafeInteger(Math.round(quantity * unitPrice * 100)) || quantity <= 0 || unitPrice < 0) {
       toast({ title: "Fehler", description: "Ungültige Eingabe.", variant: "destructive" });
@@ -85,13 +86,15 @@ export default function DebtorDetail() {
   };
 
   const handlePay = () => {
-    const amount = parseFloat(payAmount);
-    if (!isNaN(amount) && amount > 0) {
-      dispatch({ type: "PAY_DEBT", debtorId: debtorId as string, amount });
-      setPayAmount("");
-      setIsPayOpen(false);
-      toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });
+    const amount = parseDecimal(payAmount);
+    if (!validPayment(debtor.balance, amount)) {
+      toast({ title: "Ungültiger Betrag oder Überzahlung", variant: "destructive" });
+      return;
     }
+    dispatch({ type: "PAY_DEBT", debtorId: debtor.id, amount });
+    setPayAmount("");
+    setIsPayOpen(false);
+    toast({ title: "Zahlung gebucht", description: `€${amount.toFixed(2)}` });
   };
 
   const handleWhatsApp = () => {
@@ -114,7 +117,8 @@ export default function DebtorDetail() {
     window.open(`https://wa.me/${phoneStr}?text=${text}`, '_blank');
   };
 
-  const totalPaid = debtor.payments.reduce((sum, p) => sum + p.amount, 0);
+  const completed = debtor.payments.filter(p => p.status === "completed");
+  const totalPaid = completed.reduce((sum, p) => sum + p.amount, 0);
   const initialAmount = debtor.balance + totalPaid;
 
   // Mock status for UI
@@ -209,7 +213,7 @@ export default function DebtorDetail() {
                   €{totalPaid.toFixed(2)}
                 </div>
                 <div className="text-[11px] text-gray-500 mt-2 font-medium">
-                  in {debtor.payments.length} Zahlung{debtor.payments.length !== 1 ? 'en' : ''}
+                  in {completed.length} Zahlung{completed.length !== 1 ? 'en' : ''}
                 </div>
               </CardContent>
             </Card>
@@ -266,7 +270,7 @@ export default function DebtorDetail() {
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Menge</label>
                         <Input 
-                          type="number"
+                          type="text" inputMode="decimal"
                           placeholder="1"
                           value={formData.quantity}
                           onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
@@ -276,7 +280,7 @@ export default function DebtorDetail() {
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Preis/Stk</label>
                         <Input 
-                          type="number"
+                          type="text" inputMode="decimal"
                           placeholder="0.00"
                           step="0.01"
                           value={formData.unitPrice}
@@ -345,13 +349,13 @@ export default function DebtorDetail() {
                         <TrendingUp className="w-5 h-5 text-emerald-400" />
                       </div>
                       <div>
-                        <div className="text-base font-bold text-white mb-0.5">Zahlung</div>
+                        <div className="text-base font-bold text-white mb-0.5">{payment.status === "cancelled" ? "Storniert" : "Zahlung"}</div>
                         <div className="text-xs text-gray-400 font-medium">
                           {new Date(payment.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                         </div>
                       </div>
                     </div>
-                    <span className="font-black text-emerald-400 text-lg">+€{payment.amount.toFixed(2)}</span>
+                    <span className="font-black text-emerald-400 text-lg">{payment.status === "cancelled" ? "" : "+"}€{payment.amount.toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -385,7 +389,7 @@ export default function DebtorDetail() {
                     <label className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Zahlbetrag (€)</label>
                     <div className="flex gap-2">
                       <Input 
-                        type="number"
+                        type="text" inputMode="decimal"
                         step="0.01"
                         placeholder={debtor.balance.toFixed(2)}
                         value={payAmount}

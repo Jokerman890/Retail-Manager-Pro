@@ -1,6 +1,7 @@
+import { cancellationBlock, cents as toCents, totals, validCart, validPayment } from "./accounting";
 import React, { createContext, useContext, useReducer, ReactNode, useEffect } from "react";
 
-export function newRecordId(prefix: "s" | "d" | "di"): string {
+export function newRecordId(prefix: "s" | "d" | "di" | "dp"): string {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   return prefix + "_" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -95,6 +96,7 @@ export type DailyClosing = {
   expectedCash: number;
   actualCash: number;
   difference: number;
+  cardRevenue?: number;
   totalRevenue: number;
   salesCount: number;
 };
@@ -134,7 +136,7 @@ export type Action =
   | { type: "UNLOCK"; pin: string }
   | { type: "LOCK" }
   | { type: "UPDATE_LAST_ACTIVE" }
-  | { type: "ADD_DAILY_CLOSING"; expectedCash: number; actualCash: number; difference: number; totalRevenue: number; salesCount: number };
+  | { type: "ADD_DAILY_CLOSING"; expectedCash: number; actualCash: number; difference: number; cardRevenue?: number; totalRevenue: number; salesCount: number };
 
 const initialState: State = {
   products: [
@@ -257,17 +259,24 @@ export function reducer(state: State, action: Action): State {
       return { ...state, cart: [] };
     
     case "CHECKOUT": {
-      if (state.cart.length === 0) return state;
+      if (!validCart(state, state.cart)) return state;
       if (action.paymentMethod === "Offen" || action.paymentMethod === "Schulden") {
-        if (!state.debtors.some(d => d.id === action.debtorId)) return state;
+        if (state.debtors.filter(d => d.id === action.debtorId).length !== 1) return state;
       }
       
-      const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-      const discountPercent = action.discount || 0;
-      const total = subtotal * (1 - (discountPercent / 100));
-      
+      const discountPercent = action.discount ?? 0;
+      const { subtotal, total } = totals(state.cart, discountPercent);
+      if (!Number.isFinite(total) || total <= 0 || discountPercent < 0 || discountPercent > 100) return state;
+      const credit = action.paymentMethod === "Schulden" || action.paymentMethod === "Offen";
+      if (credit) {
+        const account = state.debtors.find(d => d.id === action.debtorId)!;
+        const debt = toCents(action.debtAmount ?? total);
+        if (!(debt > 0 && debt <= toCents(total) && debt + toCents(action.barAmount ?? 0) === toCents(total)) ||
+            !Number.isSafeInteger(toCents(account.balance) + debt)) return state;
+      } else if (action.debtAmount || action.debtorId) return state;
+
       const newSaleId = action.saleId ?? newRecordId("s");
-      if (state.sales.some(sale => sale.id === newSaleId)) return state;
+      if (!newSaleId || state.sales.some(sale => sale.id === newSaleId)) return state;
       const newSale: Sale = {
         id: newSaleId,
         items: [...state.cart],
@@ -294,12 +303,12 @@ export function reducer(state: State, action: Action): State {
       let newAuditLog = [...state.auditLog];
 
       if ((action.paymentMethod === "Offen" || action.paymentMethod === "Schulden") && action.debtorId) {
-        const dAmount = action.debtAmount || total;
+        const dAmount = toCents(action.debtAmount ?? total) / 100;
         updatedDebtors = state.debtors.map(d => 
           d.id === action.debtorId 
             ? {
                 ...d,
-                balance: d.balance + dAmount,
+                balance: (toCents(d.balance) + toCents(dAmount)) / 100,
                 items: [
                   ...d.items,
                   ...state.cart.map((cartItem, idx) => ({
@@ -336,6 +345,7 @@ export function reducer(state: State, action: Action): State {
       if (saleIndex === -1 || state.sales[saleIndex].status === "cancelled") return state;
       
       const sale = state.sales[saleIndex];
+      if (cancellationBlock(state, sale)) return state;
       const updatedSales = [...state.sales];
       updatedSales[saleIndex] = { ...sale, status: "cancelled" };
 
@@ -348,11 +358,13 @@ export function reducer(state: State, action: Action): State {
         return p;
       });
 
-      // We do NOT automatically remove debt from debtor here to keep it simple, 
-      // or we could if we tracked exactly which debt was created by this sale.
-      // For MVP, if it was a debt sale, we should ideally reverse it.
-      let updatedDebtors = state.debtors;
-      
+      // Keep the original sale and audit trail. Remove only its open entries.
+      const updatedDebtors = sale.debtorId ? state.debtors.map(d => d.id !== sale.debtorId ? d : {
+        ...d,
+        balance: (toCents(d.balance) - toCents(sale.debtAmount ?? sale.total)) / 100,
+        items: d.items.filter(item => item.saleId !== sale.id),
+      }) : state.debtors;
+
       const newAuditLog = [...state.auditLog, createAudit("CANCEL_SALE", sale.id, `Storno Verkauf: €${sale.total.toFixed(2)}. ${action.reason || ''}`)];
 
       return {
@@ -408,6 +420,7 @@ export function reducer(state: State, action: Action): State {
     }
 
     case "ADD_DEBTOR": {
+      if (state.debtors.some(d => d.id === action.id)) return state;
       const newDebtor: Debtor = {
         id: action.id ?? newRecordId("d"),
         name: action.name,
@@ -425,10 +438,10 @@ export function reducer(state: State, action: Action): State {
     case "ADD_DEBT_ITEM": {
       const debtor = state.debtors.find(d => d.id === action.debtorId);
       const productName = action.productName.trim();
-      const cents = Math.round(action.quantity * action.unitPrice * 100);
+      const cents = toCents(action.quantity * action.unitPrice);
       if (!debtor || !productName || !Number.isFinite(action.quantity) ||
           action.quantity <= 0 || !Number.isFinite(action.unitPrice) ||
-          action.unitPrice < 0 || !Number.isSafeInteger(cents)) return state;
+          action.unitPrice < 0 || !Number.isSafeInteger(toCents(debtor.balance) + cents)) return state;
       const item: DebtItem = {
         id: newRecordId("di"), date: new Date().toISOString(),
         productName, quantity: action.quantity, unitPrice: action.unitPrice,
@@ -446,7 +459,7 @@ export function reducer(state: State, action: Action): State {
     case "REMOVE_DEBT_ITEM": {
       const debtor = state.debtors.find(d => d.id === action.debtorId);
       const item = debtor?.items.find(i => i.id === action.itemId);
-      if (!debtor || !item?.manual || item.paid ||
+      if (!debtor || !item?.manual || item.saleId || item.paid ||
           debtor.payments.some(p => p.status === "completed") ||
           Math.round(debtor.balance * 100) < Math.round(item.totalPrice * 100)) return state;
       return {
@@ -460,6 +473,7 @@ export function reducer(state: State, action: Action): State {
     }
 
     case "DELETE_DEBTOR": {
+      if (state.debtors.some(d => d.id === action.id && (d.balance || d.items.length || d.payments.length))) return state;
       return {
         ...state,
         debtors: state.debtors.filter(d => d.id !== action.id)
@@ -467,16 +481,18 @@ export function reducer(state: State, action: Action): State {
     }
 
     case "PAY_DEBT": {
-      if (action.amount <= 0 || !action.debtorId) return state;
-      const paymentId = `dp_${Date.now()}`;
-      
+      const debtor = state.debtors.find(d => d.id === action.debtorId);
+      const amount = toCents(action.amount);
+      if (!debtor || !validPayment(debtor.balance, action.amount)) return state;
+      const paymentId = newRecordId("dp");
+
       let debtorName = "";
       const updatedDebtors = state.debtors.map(d => {
         if (d.id === action.debtorId) {
           debtorName = d.name;
           return {
             ...d,
-            balance: Math.max(0, d.balance - action.amount),
+            balance: (toCents(d.balance) - amount) / 100,
             payments: [...d.payments, { id: paymentId, date: new Date().toISOString(), amount: action.amount, status: "completed" as const }]
           };
         }
@@ -496,13 +512,15 @@ export function reducer(state: State, action: Action): State {
       const debtor = state.debtors.find(d => d.id === action.debtorId);
       if (!debtor) return state;
       const payment = debtor.payments.find(p => p.id === action.paymentId);
-      if (!payment || payment.status === "cancelled") return state;
+      if (!payment || payment.status !== "completed" || !(payment.amount > 0) ||
+          !Number.isSafeInteger(toCents(debtor.balance) + toCents(payment.amount)) ||
+          debtor.payments.filter(p => p.id === payment.id).length !== 1) return state;
 
       const updatedDebtors = state.debtors.map(d => {
         if (d.id === action.debtorId) {
           return {
             ...d,
-            balance: d.balance + payment.amount,
+            balance: (toCents(d.balance) + toCents(payment.amount)) / 100,
             payments: d.payments.map(p => p.id === action.paymentId ? { ...p, status: "cancelled" as const } : p)
           };
         }
@@ -582,6 +600,7 @@ export function reducer(state: State, action: Action): State {
         actualCash: action.actualCash,
         difference: action.difference,
         totalRevenue: action.totalRevenue,
+        cardRevenue: action.cardRevenue,
         salesCount: action.salesCount
       };
       

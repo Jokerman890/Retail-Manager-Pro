@@ -1,3 +1,4 @@
+import { businessDay, totals, validCart } from "@/lib/accounting";
 import { Layout } from "@/components/Layout";
 import { newRecordId, useStore, Product } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -62,10 +63,7 @@ export default function POS() {
     return filtered;
   }, [state.products, activeCategory, searchQuery]);
 
-  const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const total = subtotal * (1 - (discountPercent / 100));
-  
-  // Bar calculations
+  const { subtotal, total } = totals(state.cart, discountPercent);
   const receivedAmount = parseFloat(barAmount || "0");
   const isUnderpaid = paymentMethod === "Bar" && barAmount && receivedAmount < total;
   const missingAmount = total - receivedAmount;
@@ -145,6 +143,10 @@ export default function POS() {
 
   const handleCheckout = () => {
     if (state.cart.length === 0) return;
+    if (!validCart(state, state.cart) || !Number.isFinite(total) || total <= 0 || discountPercent < 0) {
+      toast({ title: "Bestand oder Betrag ungültig", variant: "destructive" });
+      return;
+    }
     const saleId = newRecordId("s");
     
     if (paymentMethod === "Bar") {
@@ -168,7 +170,7 @@ export default function POS() {
       if (state.settings.checkDispenseLimit) {
         const totalGramsInCart = calculateTotalCannabisGrams(state.cart);
         if (totalGramsInCart > 0) {
-          const today = new Date().toISOString().split('T')[0];
+          const today = businessDay(new Date());
           const existingDebtor = state.debtors.find(d => d.name.toLowerCase() === debtName.toLowerCase().trim());
           
           // Find previous sales for this debtor today
@@ -176,7 +178,7 @@ export default function POS() {
           if (existingDebtor) {
             const todaysSalesForDebtor = state.sales.filter(s => 
               s.debtorId === existingDebtor.id && 
-              s.date.startsWith(today) && 
+              businessDay(new Date(s.date)) === today &&
               s.status !== 'cancelled'
             );
             
@@ -833,13 +835,11 @@ export default function POS() {
 
       {/* Receipt Modal */}
       <Dialog open={!!receiptSale} onOpenChange={open => { if (!open) setLastSaleId(null); }}>
-        <DialogContent className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
+        <DialogContent data-receipt="true" className="max-w-[400px] rounded-3xl glass-lg border-white/10 p-0 shadow-2xl overflow-hidden [&>button]:hidden">
           <div className="bg-white text-black p-6 font-mono text-sm relative">
             {/* Logo/Header */}
             <div className="text-center mb-6 border-b-2 border-black border-dashed pb-4">
               <DialogTitle className="text-2xl font-black uppercase tracking-widest">Rechner Pro</DialogTitle>
-              <p className="text-xs mt-1">Musterstr. 123, 12345 Berlin</p>
-              <p className="text-xs">Steuer-Nr: 123/456/789</p>
             </div>
             
             {/* Meta */}
@@ -900,7 +900,7 @@ export default function POS() {
             <Button 
               className="h-12 rounded-xl font-bold bg-white text-black hover:bg-gray-200 shadow-xl"
               onClick={() => {
-                toast({ title: "Druckauftrag gesendet", description: "Der Beleg wird gedruckt." });
+                window.print();
                 setLastSaleId(null);
               }}
             >
